@@ -1,0 +1,144 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// ─── Generic item row ─────────────────────────────────────────────────────────
+
+.item {
+  @include item-row;
+  align-items: center;
+
+  &:hover .itemControls {
+    opacity: 1;
+  }
+}
+
+.itemPending {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+// Achievement items — deliberately prominent
+.achievementItem {
+  display: flex;
+  align-items: center;
+  background: #F0F9FF;
+  border-left: 4px solid #0EA5E9;
+  border-radius: 0 8px 8px 0;
+  border-bottom: none;
+  margin-bottom: 4px;
+  padding: $space-3 $space-4;
+  transition: background 0.2s ease;
+
+  .itemTitle {
+    font-weight: $font-weight-medium;
+  }
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &:hover {
+    background: #E0F2FE;
+  }
+}
+
+.itemMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.itemHeader {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  flex-wrap: wrap;
+}
+
+.itemTitle {
+  font-size: $font-size-base;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+  line-height: $line-height-tight;
+  text-decoration: none;
+
+  &:is(a):hover {
+    color: $color-accent;
+    text-decoration: underline;
+  }
+}
+
+.ticketKey {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-accent;
+  text-decoration: none;
+  font-family: monospace;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.itemNotes {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  margin: 0;
+  line-height: $line-height-normal;
+}
+
+.itemControls {
+  @include item-controls;
+}
+
+// ─── Note item ────────────────────────────────────────────────────────────────
+
+.noteItem {
+  padding: $space-4;
+  border-radius: $radius;
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  transition: background $transition-fast;
+
+  &:hover {
+    background: var(--bg-hover);
+  }
+
+  &:hover .itemControls {
+    opacity: 1;
+  }
+}
+
+.noteContent {
+  font-size: $font-size-base;
+  color: $color-text-primary;
+  line-height: $line-height-loose;
+  white-space: pre-wrap;
+}
+
+.noteMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2;
+}
+
+.noteTime {
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+}
+
+.noteEdited {
+  color: $color-text-muted;
+  font-style: italic;
+}
+
+.polishError {
+  font-size: $font-size-xs;
+  color: $color-danger;
+}

@@ -1,0 +1,141 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/mixins' as *;
+
+// ─── Base — past weeks (list rows) ────────────────────────────────────────────
+
+.card {
+  display: block;
+  padding: $space-4 $space-2;
+  text-decoration: none;
+  background: transparent;
+  border-bottom: 1px solid #E2E8F0;
+  border-radius: 0;
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: #F8FAFC;
+  }
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+// ─── Current week — softly elevated card ──────────────────────────────────────
+
+.cardCurrent {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  // Subtle left accent + gentle elevation — no harsh top bar
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05), inset 3px 0 0 rgba(14, 165, 233, 0.55);
+  padding: $space-5 $space-6;
+  margin-bottom: $space-2;
+  cursor: pointer;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    background: #F8FAFC;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.07), inset 3px 0 0 rgba(14, 165, 233, 0.55);
+  }
+}
+
+// ─── Header row ───────────────────────────────────────────────────────────────
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-4;
+  margin-bottom: $space-2;
+}
+
+.dateRange {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+}
+
+.currentBadge {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  color: $color-accent;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-medium;
+  color: #334155;
+  margin: 0;
+  line-height: $line-height-tight;
+}
+
+.titleCurrent {
+  font-weight: $font-weight-semibold;
+  color: #020617;
+}
+
+.updated {
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+// ─── Summary text ─────────────────────────────────────────────────────────────
+
+.summary {
+  font-size: $font-size-base;
+  color: $color-text-secondary;
+  line-height: $line-height-normal;
+  margin: 0 0 $space-2;
+}
+
+// ─── Achievement preview ──────────────────────────────────────────────────────
+
+.topAchievement {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-1 0 $space-1 $space-2;
+  background: transparent;
+  border-left: 3px solid #0EA5E9;
+  margin-bottom: $space-3;
+}
+
+.achievementLabel {
+  font-size: 11px;
+  color: #0EA5E9;
+  font-weight: $font-weight-bold;
+}
+
+.achievementTitle {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  font-weight: $font-weight-normal;
+  flex: 1;
+  @include truncate;
+}
+
+// ─── Count chips ──────────────────────────────────────────────────────────────
+
+.counts {
+  display: flex;
+  gap: $space-2;
+  flex-wrap: wrap;
+}
+
+.countPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px $space-2;
+  border: 1px solid #E2E8F0;
+  border-radius: 999px;
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+  background: transparent;
+}

@@ -1,0 +1,172 @@
+@use '../../../styles/variables' as *;
+
+.container {
+  padding-bottom: $space-5;
+  border-bottom: 1px solid $color-border;
+  margin-bottom: $space-6;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-4;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+}
+
+.label {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-text-muted;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.range {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+  margin: 0;
+  letter-spacing: -0.02em;
+  line-height: $line-height-tight;
+}
+
+.moreButton {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: $radius;
+  background: transparent;
+  color: $color-text-muted;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: background $transition-fast, color $transition-fast;
+
+  &:hover {
+    background: $color-surface;
+    color: $color-text-secondary;
+  }
+}
+
+.cancelMenuButton {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: $radius;
+  background: transparent;
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+  cursor: pointer;
+  transition: background $transition-fast, color $transition-fast;
+
+  &:hover {
+    background: $color-surface;
+    color: $color-text-secondary;
+  }
+}
+
+.confirmBanner {
+  margin-top: $space-4;
+  padding: $space-4;
+  border: 1px solid #fca5a5;
+  border-radius: $radius;
+  background: #fff5f5;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-4;
+}
+
+.confirmContent {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+}
+
+.confirmIcon {
+  font-size: $font-size-base;
+  color: #dc2626;
+  flex-shrink: 0;
+  line-height: 1.4;
+}
+
+.confirmText {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+}
+
+.confirmDetail {
+  color: $color-text-secondary;
+  line-height: $line-height-loose;
+}
+
+.confirmActions {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  flex-shrink: 0;
+}
+
+.cancelButton {
+  padding: $space-2 $space-3;
+  border: 1px solid $color-border-strong;
+  border-radius: $radius;
+  background: $color-bg;
+  color: $color-text-secondary;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background $transition-fast, border-color $transition-fast;
+
+  &:hover:not(:disabled) {
+    background: $color-surface;
+    border-color: $color-text-muted;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.deleteButton {
+  padding: $space-2 $space-3;
+  border: 1px solid #dc2626;
+  border-radius: $radius;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background $transition-fast, border-color $transition-fast;
+
+  &:hover:not(:disabled) {
+    background: #b91c1c;
+    border-color: #b91c1c;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

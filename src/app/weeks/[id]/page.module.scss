@@ -1,0 +1,17 @@
+@use '../../../styles/variables' as *;
+
+.page {
+  max-width: $content-max-width;
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}

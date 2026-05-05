@@ -1,0 +1,39 @@
+@use '../styles/variables' as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+}
+
+.pageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-4;
+}
+
+.pageTitle {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.searchRow {
+  width: 100%;
+  max-width: 520px;
+}
+
+.weekList {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.clearLink {
+  color: $color-accent;
+  text-decoration: underline;
+  font-size: $font-size-base;
+}

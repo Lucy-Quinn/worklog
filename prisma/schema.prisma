@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SQLite does not support native enums.
+// PRStatus values: OPENED | MERGED | REVIEWED
+// AchievementCategory values: IMPACT | COLLABORATION | INITIATIVE | DELIVERY | QUALITY
+// TypeScript union types are defined in src/types/index.ts.
+
+model Week {
+  id               String   @id @default(cuid())
+  weekStart        DateTime @unique
+  summary          String?
+  aiConciseSummary String?
+  aiReviewSummary  String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  pullRequests PullRequest[]
+  tickets      Ticket[]
+  achievements Achievement[]
+  notes        Note[]
+}
+
+model PullRequest {
+  id        String   @id @default(cuid())
+  title     String
+  link      String?
+  status    String   @default("OPENED")
+  notes     String?
+  weekId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  week Week @relation(fields: [weekId], references: [id], onDelete: Cascade)
+}
+
+model Ticket {
+  id        String   @id @default(cuid())
+  ticketKey String
+  title     String
+  url       String
+  notes     String?
+  weekId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  week Week @relation(fields: [weekId], references: [id], onDelete: Cascade)
+}
+
+model Achievement {
+  id        String   @id @default(cuid())
+  title     String
+  detail    String?
+  category  String   @default("DELIVERY")
+  weekId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  week Week @relation(fields: [weekId], references: [id], onDelete: Cascade)
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  content   String
+  weekId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  week Week @relation(fields: [weekId], references: [id], onDelete: Cascade)
+}

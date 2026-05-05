@@ -1,0 +1,50 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/mixins' as *;
+
+.badge {
+  @include badge-base;
+}
+
+// PR Status
+.prStatusOPENED {
+  color: $color-status-opened;
+  background: $color-status-opened-bg;
+}
+.prStatusMERGED {
+  color: $color-status-merged;
+  background: $color-status-merged-bg;
+}
+.prStatusREVIEWED {
+  color: $color-status-reviewed;
+  background: $color-status-reviewed-bg;
+}
+
+// Achievement categories
+.categoryIMPACT {
+  color: $color-impact;
+  background: $color-impact-bg;
+}
+.categoryCOLLABORATION {
+  color: $color-collaboration;
+  background: $color-collaboration-bg;
+}
+.categoryINITIATIVE {
+  color: $color-initiative;
+  background: $color-initiative-bg;
+}
+.categoryDELIVERY {
+  color: $color-delivery;
+  background: $color-delivery-bg;
+}
+.categoryQUALITY {
+  color: $color-quality;
+  background: $color-quality-bg;
+}
+
+// Generic
+.genericblue   { color: $color-delivery;      background: $color-delivery-bg; }
+.genericgreen  { color: $color-quality;        background: $color-quality-bg; }
+.genericamber  { color: $color-status-opened;  background: $color-status-opened-bg; }
+.genericviolet { color: $color-status-reviewed; background: $color-status-reviewed-bg; }
+.genericcyan   { color: $color-collaboration;  background: $color-collaboration-bg; }
+.genericteal   { color: $color-initiative;     background: $color-initiative-bg; }

@@ -1,0 +1,72 @@
+@use 'variables' as *;
+
+// Card surface
+@mixin card {
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color $transition-fast, box-shadow $transition-fast;
+}
+
+// Section header row
+@mixin section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+  margin-bottom: $space-4;
+}
+
+// Badge base
+@mixin badge-base {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  padding: 3px $space-2;
+  border-radius: 999px;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 1.6;
+}
+
+// Focus ring
+@mixin focus-ring {
+  outline: 2px solid $color-accent;
+  outline-offset: 2px;
+}
+
+// Truncate
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Item row
+@mixin item-row {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+  padding: $space-3 $space-4;
+  border-radius: $radius;
+  transition: background $transition-fast;
+
+  &:hover {
+    background: var(--bg-hover);
+  }
+}
+
+// Item controls
+@mixin item-controls {
+  display: flex;
+  align-items: center;
+  gap: $space-1;
+  opacity: 0;
+  transition: opacity $transition-fast;
+  flex-shrink: 0;
+  margin-left: auto;
+}

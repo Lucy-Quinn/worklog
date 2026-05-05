@@ -1,0 +1,50 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/mixins' as *;
+
+.section {
+  @include card;
+  padding: $space-5 $space-6;
+}
+
+.header {
+  @include section-header;
+  margin-bottom: $space-5;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+}
+
+.title {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: #020617;
+  margin: 0;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 $space-1;
+  border-radius: 10px;
+  background: $color-border;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  color: $color-text-secondary;
+}
+
+.plusIcon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}

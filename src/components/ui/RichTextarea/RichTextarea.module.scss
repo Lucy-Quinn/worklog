@@ -1,0 +1,85 @@
+@use '../../../styles/variables' as *;
+
+.wrapper {
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  background: $color-bg;
+  overflow: hidden;
+  transition: border-color $transition-fast, box-shadow $transition-fast;
+
+  &:focus-within {
+    border-color: $color-accent;
+    background: $color-surface;
+    box-shadow: 0 0 0 3px $color-accent-bg;
+  }
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: $space-1 $space-2;
+  border-bottom: 1px solid $color-border;
+  background: $color-surface;
+}
+
+.toolButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  border: none;
+  border-radius: $radius-sm;
+  background: transparent;
+  font-family: $font-family;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  cursor: pointer;
+  transition: background $transition-fast, color $transition-fast;
+
+  &:hover {
+    background: $color-bg;
+    color: $color-text-primary;
+  }
+
+  &:active {
+    background: $color-border;
+  }
+}
+
+.divider {
+  width: 1px;
+  height: 16px;
+  background: $color-border;
+  margin: 0 $space-1;
+}
+
+.listIcon {
+  font-size: 11px;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+
+.textarea {
+  display: block;
+  width: 100%;
+  padding: $space-3;
+  border: none;
+  background: transparent;
+  font-family: $font-family;
+  font-size: $font-size-base;
+  color: $color-text-primary;
+  line-height: $line-height-loose;
+  resize: vertical;
+  min-height: 80px;
+  box-sizing: border-box;
+
+  &::placeholder {
+    color: $color-text-muted;
+  }
+
+  &:focus {
+    outline: none;
+  }
+}

@@ -1,0 +1,88 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/mixins' as *;
+
+.wrapper {
+  @include card;
+  padding: $space-5 $space-6;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $space-1;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+}
+
+.title {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin: 0;
+}
+
+.meta {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+}
+
+.saving {
+  color: $color-text-muted;
+}
+
+.saved {
+  color: $color-quality;
+}
+
+.lastEdited {
+  color: $color-text-muted;
+}
+
+.history {
+  display: flex;
+  gap: $space-2;
+  margin-bottom: $space-3;
+}
+
+.historyItem {
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+}
+
+.polishError {
+  font-size: $font-size-xs;
+  color: $color-danger;
+  margin: 0 0 $space-2;
+}
+
+.preview {
+  min-height: 80px;
+  padding: $space-3;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  background: $color-bg;
+  cursor: text;
+  transition: border-color $transition-fast, background $transition-fast;
+  line-height: $line-height-loose;
+
+  &:hover {
+    border-color: $color-border-strong;
+    background: $color-surface;
+  }
+
+  &:focus {
+    outline: 2px solid $color-accent;
+    outline-offset: 2px;
+  }
+}
+
+.placeholder {
+  color: $color-text-muted;
+  font-size: $font-size-base;
+  line-height: $line-height-loose;
+}

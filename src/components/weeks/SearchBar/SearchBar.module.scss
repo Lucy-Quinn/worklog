@@ -1,0 +1,65 @@
+@use '../../../styles/variables' as *;
+
+.wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.icon {
+  position: absolute;
+  left: $space-3;
+  font-size: 15px;
+  color: $color-text-muted;
+  pointer-events: none;
+  line-height: 1;
+}
+
+.input {
+  width: 100%;
+  height: 38px;
+  padding: 0 $space-8 0 $space-8;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  background: $color-surface;
+  font-family: $font-family;
+  font-size: $font-size-base;
+  color: $color-text-primary;
+  transition: border-color $transition-fast, box-shadow $transition-fast;
+
+  &::placeholder {
+    color: $color-text-muted;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $color-accent;
+    box-shadow: 0 0 0 3px $color-accent-bg;
+  }
+
+  // Hide native clear button (browser inconsistency)
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+.clear {
+  position: absolute;
+  right: $space-3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: none;
+  background: $color-border;
+  border-radius: 50%;
+  font-size: 9px;
+  color: $color-text-secondary;
+  cursor: pointer;
+  transition: background $transition-fast;
+
+  &:hover {
+    background: $color-border-strong;
+  }
+}

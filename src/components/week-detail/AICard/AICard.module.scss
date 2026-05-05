@@ -1,0 +1,132 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/mixins' as *;
+
+.card {
+  @include card;
+  padding: $space-5 $space-6;
+  border-color: #0EA5E9;
+  background: $color-surface;
+  background-image: linear-gradient(to top left, rgba(14, 165, 233, 0.08) 0%, transparent 60%);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+  margin-bottom: $space-4;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+}
+
+.sparkle {
+  font-size: 14px;
+  color: #0EA5E9;
+  font-weight: $font-weight-bold;
+  filter: drop-shadow(0 0 4px rgba(14, 165, 233, 0.4));
+}
+
+.title {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin: 0;
+}
+
+.stub {
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+  padding: 2px $space-2;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  font-weight: $font-weight-medium;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+}
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: $space-4;
+  background: $color-surface;
+  border-radius: $radius;
+  padding: 3px;
+  border: 1px solid $color-border;
+  width: fit-content;
+}
+
+.tab {
+  padding: 4px $space-4;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  font-family: $font-family;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-secondary;
+  cursor: pointer;
+  transition: background $transition-fast, color $transition-fast;
+
+  &:hover {
+    color: $color-text-primary;
+    background: var(--bg-hover);
+  }
+}
+
+.tabActive {
+  background: $color-surface;
+  color: $color-text-primary;
+  box-shadow: $shadow-sm;
+}
+
+.body {
+  min-height: 48px;
+}
+
+.empty {
+  font-size: $font-size-base;
+  color: $color-text-muted;
+  line-height: $line-height-loose;
+  margin: 0;
+}
+
+.content {
+  font-size: $font-size-base;
+  color: $color-text-primary;
+  line-height: $line-height-loose;
+  margin: 0;
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  padding: $space-2 0;
+}
+
+.skeletonLine {
+  height: 14px;
+  background: linear-gradient(90deg, var(--border-default) 25%, var(--bg-hover) 50%, var(--border-default) 75%);
+  background-size: 200% 100%;
+  border-radius: $radius-sm;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.error {
+  font-size: $font-size-sm;
+  color: $color-danger;
+  margin: $space-2 0 0;
+}
