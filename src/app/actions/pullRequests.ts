@@ -17,7 +17,8 @@ export async function createPullRequest(
     const pr = await prisma.pullRequest.create({ data: { ...data, weekId } })
     revalidate(weekId)
     return { success: true, data: pr }
-  } catch {
+  } catch (e) {
+    console.error('[createPullRequest]', e)
     return { success: false, error: 'Failed to create pull request.' }
   }
 }
@@ -31,7 +32,8 @@ export async function updatePullRequest(
     const pr = await prisma.pullRequest.update({ where: { id }, data })
     revalidate(weekId)
     return { success: true, data: pr }
-  } catch {
+  } catch (e) {
+    console.error('[updatePullRequest]', e)
     return { success: false, error: 'Failed to update pull request.' }
   }
 }

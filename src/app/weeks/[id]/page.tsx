@@ -62,9 +62,9 @@ export default async function WeekPage({ params }: WeekPageProps) {
 
           <AchievementSection weekId={week.id} items={week.achievements} />
 
-          <PRSection weekId={week.id} items={week.pullRequests} />
+          <PRSection weekId={week.id} items={week.pullRequests} tickets={week.tickets} />
 
-          <TicketSection weekId={week.id} items={week.tickets} />
+          <TicketSection weekId={week.id} items={week.tickets} pullRequests={week.pullRequests} />
 
           <NotesSection weekId={week.id} items={week.notes} />
         </div>

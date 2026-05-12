@@ -6,9 +6,33 @@
 .item {
   @include item-row;
   align-items: center;
+}
 
-  &:hover .itemControls {
-    opacity: 1;
+.clickableItem {
+  cursor: pointer;
+  transition: background 0.15s ease;
+  position: relative;
+  padding-right: $space-8;
+
+  &::after {
+    content: '✎';
+    position: absolute;
+    right: $space-3;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0;
+    color: $color-text-muted;
+    font-size: $font-size-base;
+    transition: opacity 0.15s ease;
+    pointer-events: none;
+  }
+
+  &:hover {
+    background: var(--bg-hover);
+
+    &::after {
+      opacity: 1;
+    }
   }
 }
 
@@ -78,6 +102,30 @@
   font-family: monospace;
   letter-spacing: 0.02em;
   flex-shrink: 0;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.prCount {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  color: $color-text-muted;
+  background: var(--bg-hover);
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: help;
+  white-space: pre-line;
+}
+
+.ticketLink {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  color: $color-accent;
+  font-family: monospace;
+  text-decoration: none;
+  letter-spacing: 0.02em;
 
   &:hover {
     text-decoration: underline;

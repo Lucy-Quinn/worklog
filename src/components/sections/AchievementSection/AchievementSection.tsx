@@ -4,7 +4,6 @@ import { useTransition } from 'react'
 import { SectionShell } from '@/components/ui/SectionShell'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
 import { AchievementForm } from '@/components/forms/AchievementForm'
 import { useSectionState } from '@/hooks/useSectionState'
 import { deleteAchievement } from '@/app/actions/achievements'
@@ -18,6 +17,15 @@ type AchievementSectionProps = {
 
 export function AchievementSection({ weekId, items }: AchievementSectionProps) {
   const { editing, openAdd, openEdit, close } = useSectionState()
+  const [isDeleting, startDelete] = useTransition()
+
+  function handleDelete(id: string, title: string) {
+    if (!confirm(`Delete "${title}"?`)) return
+    startDelete(async () => {
+      await deleteAchievement(id, weekId)
+      close()
+    })
+  }
 
   return (
     <SectionShell
@@ -39,13 +47,14 @@ export function AchievementSection({ weekId, items }: AchievementSectionProps) {
             initial={achievement}
             onSuccess={close}
             onCancel={close}
+            onDelete={() => handleDelete(achievement.id, achievement.title)}
           />
         ) : (
           <AchievementItem
             key={achievement.id}
             achievement={achievement}
-            weekId={weekId}
             onEdit={() => openEdit(achievement.id)}
+            isPending={isDeleting}
           />
         ),
       )}
@@ -59,34 +68,25 @@ export function AchievementSection({ weekId, items }: AchievementSectionProps) {
 
 type AchievementItemProps = {
   achievement: Achievement
-  weekId: string
   onEdit: () => void
+  isPending: boolean
 }
 
-function AchievementItem({ achievement, weekId, onEdit }: AchievementItemProps) {
-  const [isPending, startTransition] = useTransition()
-
-  function handleDelete() {
-    if (!confirm(`Delete "${achievement.title}"?`)) return
-    startTransition(async () => { await deleteAchievement(achievement.id, weekId) })
-  }
-
+function AchievementItem({ achievement, onEdit, isPending }: AchievementItemProps) {
   return (
-    <div className={`${styles.item} ${styles.achievementItem} ${isPending ? styles.itemPending : ''}`}>
+    <div
+      className={`${styles.item} ${styles.achievementItem} ${styles.clickableItem} ${isPending ? styles.itemPending : ''}`}
+      onClick={onEdit}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => { if (e.key === 'Enter') onEdit() }}
+    >
       <div className={styles.itemMain}>
         <div className={styles.itemHeader}>
           <span className={styles.itemTitle}>{achievement.title}</span>
           <Badge type="category" value={achievement.category as AchievementCategory} />
         </div>
         {achievement.detail && <p className={styles.itemNotes}>{achievement.detail}</p>}
-      </div>
-      <div className={styles.itemControls}>
-        <Button variant="ghost" size="sm" onClick={onEdit} title="Edit">
-          ✎
-        </Button>
-        <Button variant="danger" size="sm" onClick={handleDelete} disabled={isPending} title="Delete">
-          ✕
-        </Button>
       </div>
     </div>
   )

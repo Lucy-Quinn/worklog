@@ -4,20 +4,29 @@ import { useTransition } from 'react'
 import { SectionShell } from '@/components/ui/SectionShell'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
 import { PRForm } from '@/components/forms/PRForm'
 import { useSectionState } from '@/hooks/useSectionState'
 import { deletePullRequest } from '@/app/actions/pullRequests'
-import type { PullRequest, PRStatus } from '@/types'
+import type { PullRequest, PRStatus, Ticket } from '@/types'
 import styles from '../sections.module.scss'
 
 type PRSectionProps = {
   weekId: string
   items: PullRequest[]
+  tickets: Ticket[]
 }
 
-export function PRSection({ weekId, items }: PRSectionProps) {
+export function PRSection({ weekId, items, tickets }: PRSectionProps) {
   const { editing, openAdd, openEdit, close } = useSectionState()
+  const [isDeleting, startDelete] = useTransition()
+
+  function handleDelete(id: string, title: string) {
+    if (!confirm(`Delete "${title}"?`)) return
+    startDelete(async () => {
+      await deletePullRequest(id, weekId)
+      close()
+    })
+  }
 
   return (
     <SectionShell
@@ -33,14 +42,28 @@ export function PRSection({ weekId, items }: PRSectionProps) {
 
       {items.map((pr) =>
         editing.type === 'edit' && editing.id === pr.id ? (
-          <PRForm key={pr.id} weekId={weekId} initial={pr} onSuccess={close} onCancel={close} />
+          <PRForm
+            key={pr.id}
+            weekId={weekId}
+            tickets={tickets}
+            initial={pr}
+            onSuccess={close}
+            onCancel={close}
+            onDelete={() => handleDelete(pr.id, pr.title)}
+          />
         ) : (
-          <PRItem key={pr.id} pr={pr} weekId={weekId} onEdit={() => openEdit(pr.id)} />
+          <PRItem
+            key={pr.id}
+            pr={pr}
+            tickets={tickets}
+            onEdit={() => openEdit(pr.id)}
+            isPending={isDeleting}
+          />
         ),
       )}
 
       {editing.type === 'add' && (
-        <PRForm weekId={weekId} onSuccess={close} onCancel={close} />
+        <PRForm weekId={weekId} tickets={tickets} onSuccess={close} onCancel={close} />
       )}
     </SectionShell>
   )
@@ -48,40 +71,52 @@ export function PRSection({ weekId, items }: PRSectionProps) {
 
 type PRItemProps = {
   pr: PullRequest
-  weekId: string
+  tickets: Ticket[]
   onEdit: () => void
+  isPending: boolean
 }
 
-function PRItem({ pr, weekId, onEdit }: PRItemProps) {
-  const [isPending, startTransition] = useTransition()
-
-  function handleDelete() {
-    if (!confirm(`Delete "${pr.title}"?`)) return
-    startTransition(async () => { await deletePullRequest(pr.id, weekId) })
-  }
+function PRItem({ pr, tickets, onEdit, isPending }: PRItemProps) {
+  const linkedTicket = pr.ticketId ? tickets.find((t) => t.id === pr.ticketId) : undefined
 
   return (
-    <div className={`${styles.item} ${isPending ? styles.itemPending : ''}`}>
+    <div
+      className={`${styles.item} ${styles.clickableItem} ${isPending ? styles.itemPending : ''}`}
+      onClick={onEdit}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => { if (e.key === 'Enter') onEdit() }}
+    >
       <div className={styles.itemMain}>
         <div className={styles.itemHeader}>
           {pr.link ? (
-            <a href={pr.link} target="_blank" rel="noopener noreferrer" className={styles.itemTitle}>
+            <a
+              href={pr.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.itemTitle}
+              onClick={(e) => e.stopPropagation()}
+            >
               {pr.title}
             </a>
           ) : (
             <span className={styles.itemTitle}>{pr.title}</span>
           )}
           <Badge type="pr-status" value={pr.status as PRStatus} />
+          {linkedTicket && (
+            <a
+              href={linkedTicket.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.ticketLink}
+              title={linkedTicket.title}
+              onClick={(e) => e.stopPropagation()}
+            >
+              → {linkedTicket.ticketKey}
+            </a>
+          )}
         </div>
         {pr.notes && <p className={styles.itemNotes}>{pr.notes}</p>}
-      </div>
-      <div className={styles.itemControls}>
-        <Button variant="ghost" size="sm" onClick={onEdit} title="Edit">
-          ✎
-        </Button>
-        <Button variant="danger" size="sm" onClick={handleDelete} disabled={isPending} title="Delete">
-          ✕
-        </Button>
       </div>
     </div>
   )

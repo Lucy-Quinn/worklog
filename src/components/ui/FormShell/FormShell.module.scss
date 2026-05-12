@@ -1,0 +1,28 @@
+@use '../../../styles/variables' as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding: $space-4;
+  background: $color-bg;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  margin-top: $space-2;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  margin-top: $space-1;
+}
+
+.deleteAction {
+  margin-left: auto;
+}
+
+.error {
+  font-size: $font-size-sm;
+  color: $color-danger;
+}

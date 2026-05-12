@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { Button } from '@/components/ui/Button'
+import { FormShell } from '@/components/ui/FormShell'
 import { RichTextarea } from '@/components/ui/RichTextarea'
 import { createNote, updateNote } from '@/app/actions/notes'
 import type { Note } from '@/types'
@@ -12,9 +12,10 @@ type NoteFormProps = {
   initial?: Note
   onSuccess: () => void
   onCancel: () => void
+  onDelete?: () => void
 }
 
-export function NoteForm({ weekId, initial, onSuccess, onCancel }: NoteFormProps) {
+export function NoteForm({ weekId, initial, onSuccess, onCancel, onDelete }: NoteFormProps) {
   const [content, setContent] = useState(initial?.content ?? '')
   const [error, setError] = useState('')
   const [isPending, startTransition] = useTransition()
@@ -29,16 +30,21 @@ export function NoteForm({ weekId, initial, onSuccess, onCancel }: NoteFormProps
         ? await updateNote(initial.id, weekId, content.trim())
         : await createNote(weekId, content.trim())
 
-      if (result.success) {
-        onSuccess()
-      } else {
-        setError(result.error)
-      }
+      if (result.success) onSuccess()
+      else setError(result.error)
     })
   }
 
   return (
-    <form onSubmit={handleSubmit} className={styles.form}>
+    <FormShell
+      onSubmit={handleSubmit}
+      isPending={isPending}
+      submitLabel={initial ? 'Save changes' : 'Add note'}
+      submitDisabled={!content.trim()}
+      onCancel={onCancel}
+      onDelete={initial && onDelete ? onDelete : undefined}
+      error={error}
+    >
       <div className={styles.field}>
         <label className={styles.label} htmlFor="note-content">Note *</label>
         <RichTextarea
@@ -50,17 +56,6 @@ export function NoteForm({ weekId, initial, onSuccess, onCancel }: NoteFormProps
           aria-label="Note content"
         />
       </div>
-
-      {error && <p className={styles.error}>{error}</p>}
-
-      <div className={styles.actions}>
-        <Button type="submit" size="sm" disabled={isPending || !content.trim()}>
-          {isPending ? 'Saving…' : initial ? 'Save changes' : 'Add note'}
-        </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-          Cancel
-        </Button>
-      </div>
-    </form>
+    </FormShell>
   )
 }

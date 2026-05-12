@@ -30,10 +30,12 @@ model PullRequest {
   status    String   @default("OPENED")
   notes     String?
   weekId    String
+  ticketId  String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  week Week @relation(fields: [weekId], references: [id], onDelete: Cascade)
+  week   Week    @relation(fields: [weekId], references: [id], onDelete: Cascade)
+  ticket Ticket? @relation(fields: [ticketId], references: [id], onDelete: SetNull)
 }
 
 model Ticket {
@@ -46,7 +48,8 @@ model Ticket {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  week Week @relation(fields: [weekId], references: [id], onDelete: Cascade)
+  week         Week          @relation(fields: [weekId], references: [id], onDelete: Cascade)
+  pullRequests PullRequest[]
 }
 
 model Achievement {

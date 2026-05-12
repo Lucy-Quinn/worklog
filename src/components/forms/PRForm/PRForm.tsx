@@ -1,16 +1,18 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { Button } from '@/components/ui/Button'
+import { FormShell } from '@/components/ui/FormShell'
 import { createPullRequest, updatePullRequest } from '@/app/actions/pullRequests'
-import type { PullRequest, PRStatus } from '@/types'
+import type { PullRequest, PRStatus, Ticket } from '@/types'
 import styles from '../forms.module.scss'
 
 type PRFormProps = {
   weekId: string
+  tickets: Ticket[]
   initial?: PullRequest
   onSuccess: () => void
   onCancel: () => void
+  onDelete?: () => void
 }
 
 const PR_STATUSES: { value: PRStatus; label: string }[] = [
@@ -19,13 +21,22 @@ const PR_STATUSES: { value: PRStatus; label: string }[] = [
   { value: 'MERGED', label: 'Merged' },
 ]
 
-export function PRForm({ weekId, initial, onSuccess, onCancel }: PRFormProps) {
+export function PRForm({ weekId, tickets, initial, onSuccess, onCancel, onDelete }: PRFormProps) {
   const [title, setTitle] = useState(initial?.title ?? '')
   const [link, setLink] = useState(initial?.link ?? '')
   const [status, setStatus] = useState<PRStatus>((initial?.status as PRStatus | undefined) ?? 'OPENED')
   const [notes, setNotes] = useState(initial?.notes ?? '')
+  const [ticketId, setTicketId] = useState<string>(initial?.ticketId ?? '')
   const [error, setError] = useState('')
   const [isPending, startTransition] = useTransition()
+
+  function handleTicketChange(newId: string) {
+    setTicketId(newId)
+    if (newId && !title.trim()) {
+      const ticket = tickets.find((t) => t.id === newId)
+      if (ticket) setTitle(ticket.title)
+    }
+  }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -38,21 +49,27 @@ export function PRForm({ weekId, initial, onSuccess, onCancel }: PRFormProps) {
         link: link.trim() || undefined,
         status,
         notes: notes.trim() || undefined,
+        ticketId: ticketId || null,
       }
       const result = initial
         ? await updatePullRequest(initial.id, weekId, data)
         : await createPullRequest(weekId, data)
 
-      if (result.success) {
-        onSuccess()
-      } else {
-        setError(result.error)
-      }
+      if (result.success) onSuccess()
+      else setError(result.error)
     })
   }
 
   return (
-    <form onSubmit={handleSubmit} className={styles.form}>
+    <FormShell
+      onSubmit={handleSubmit}
+      isPending={isPending}
+      submitLabel={initial ? 'Save changes' : 'Add PR'}
+      submitDisabled={!title.trim()}
+      onCancel={onCancel}
+      onDelete={initial && onDelete ? onDelete : undefined}
+      error={error}
+    >
       <div className={styles.row}>
         <div className={styles.field}>
           <label className={styles.label} htmlFor="pr-title">Title *</label>
@@ -93,6 +110,23 @@ export function PRForm({ weekId, initial, onSuccess, onCancel }: PRFormProps) {
         />
       </div>
 
+      {tickets.length > 0 && (
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="pr-ticket">Linked Jira ticket (optional)</label>
+          <select
+            id="pr-ticket"
+            className={styles.select}
+            value={ticketId}
+            onChange={(e) => handleTicketChange(e.target.value)}
+          >
+            <option value="">— No linked ticket —</option>
+            {tickets.map((t) => (
+              <option key={t.id} value={t.id}>{t.ticketKey} · {t.title}</option>
+            ))}
+          </select>
+        </div>
+      )}
+
       <div className={styles.field}>
         <label className={styles.label} htmlFor="pr-notes">Notes (optional)</label>
         <textarea
@@ -104,17 +138,6 @@ export function PRForm({ weekId, initial, onSuccess, onCancel }: PRFormProps) {
           rows={2}
         />
       </div>
-
-      {error && <p className={styles.error}>{error}</p>}
-
-      <div className={styles.actions}>
-        <Button type="submit" size="sm" disabled={isPending || !title.trim()}>
-          {isPending ? 'Saving…' : initial ? 'Save changes' : 'Add PR'}
-        </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-          Cancel
-        </Button>
-      </div>
-    </form>
+    </FormShell>
   )
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { Button } from '@/components/ui/Button'
+import { FormShell } from '@/components/ui/FormShell'
 import { createAchievement, updateAchievement } from '@/app/actions/achievements'
 import type { Achievement, AchievementCategory } from '@/types'
 import styles from '../forms.module.scss'
@@ -11,6 +11,7 @@ type AchievementFormProps = {
   initial?: Achievement
   onSuccess: () => void
   onCancel: () => void
+  onDelete?: () => void
 }
 
 const CATEGORIES: { value: AchievementCategory; label: string; titlePlaceholder: string; detailPlaceholder: string }[] = [
@@ -46,7 +47,7 @@ const CATEGORIES: { value: AchievementCategory; label: string; titlePlaceholder:
   },
 ]
 
-export function AchievementForm({ weekId, initial, onSuccess, onCancel }: AchievementFormProps) {
+export function AchievementForm({ weekId, initial, onSuccess, onCancel, onDelete }: AchievementFormProps) {
   const [title, setTitle] = useState(initial?.title ?? '')
   const [detail, setDetail] = useState(initial?.detail ?? '')
   const [category, setCategory] = useState<AchievementCategory>((initial?.category as AchievementCategory | undefined) ?? 'DELIVERY')
@@ -70,16 +71,21 @@ export function AchievementForm({ weekId, initial, onSuccess, onCancel }: Achiev
         ? await updateAchievement(initial.id, weekId, data)
         : await createAchievement(weekId, data)
 
-      if (result.success) {
-        onSuccess()
-      } else {
-        setError(result.error)
-      }
+      if (result.success) onSuccess()
+      else setError(result.error)
     })
   }
 
   return (
-    <form onSubmit={handleSubmit} className={styles.form}>
+    <FormShell
+      onSubmit={handleSubmit}
+      isPending={isPending}
+      submitLabel={initial ? 'Save changes' : 'Add achievement'}
+      submitDisabled={!title.trim()}
+      onCancel={onCancel}
+      onDelete={initial && onDelete ? onDelete : undefined}
+      error={error}
+    >
       <div className={styles.row}>
         <div className={styles.field}>
           <label className={styles.label} htmlFor="ach-title">Title *</label>
@@ -119,17 +125,6 @@ export function AchievementForm({ weekId, initial, onSuccess, onCancel }: Achiev
           rows={3}
         />
       </div>
-
-      {error && <p className={styles.error}>{error}</p>}
-
-      <div className={styles.actions}>
-        <Button type="submit" size="sm" disabled={isPending || !title.trim()}>
-          {isPending ? 'Saving…' : initial ? 'Save changes' : 'Add achievement'}
-        </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-          Cancel
-        </Button>
-      </div>
-    </form>
+    </FormShell>
   )
 }

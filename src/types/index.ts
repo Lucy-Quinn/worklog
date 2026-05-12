@@ -19,6 +19,7 @@ export type PullRequest = {
   status: string
   notes: string | null
   weekId: string
+  ticketId: string | null
   createdAt: Date
   updatedAt: Date
 }
@@ -93,6 +94,7 @@ export type PRInput = {
   link?: string
   status: PRStatus
   notes?: string
+  ticketId?: string | null
 }
 
 export type TicketInput = {

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { Button } from '@/components/ui/Button'
+import { FormShell } from '@/components/ui/FormShell'
 import { createTicket, updateTicket } from '@/app/actions/tickets'
 import type { Ticket } from '@/types'
 import styles from '../forms.module.scss'
@@ -11,9 +11,10 @@ type TicketFormProps = {
   initial?: Ticket
   onSuccess: () => void
   onCancel: () => void
+  onDelete?: () => void
 }
 
-export function TicketForm({ weekId, initial, onSuccess, onCancel }: TicketFormProps) {
+export function TicketForm({ weekId, initial, onSuccess, onCancel, onDelete }: TicketFormProps) {
   const [ticketKey, setTicketKey] = useState(initial?.ticketKey ?? '')
   const [title, setTitle] = useState(initial?.title ?? '')
   const [url, setUrl] = useState(initial?.url ?? '')
@@ -37,16 +38,23 @@ export function TicketForm({ weekId, initial, onSuccess, onCancel }: TicketFormP
         ? await updateTicket(initial.id, weekId, data)
         : await createTicket(weekId, data)
 
-      if (result.success) {
-        onSuccess()
-      } else {
-        setError(result.error)
-      }
+      if (result.success) onSuccess()
+      else setError(result.error)
     })
   }
 
+  const isInvalid = !ticketKey.trim() || !title.trim() || !url.trim()
+
   return (
-    <form onSubmit={handleSubmit} className={styles.form}>
+    <FormShell
+      onSubmit={handleSubmit}
+      isPending={isPending}
+      submitLabel={initial ? 'Save changes' : 'Add ticket'}
+      submitDisabled={isInvalid}
+      onCancel={onCancel}
+      onDelete={initial && onDelete ? onDelete : undefined}
+      error={error}
+    >
       <div className={styles.row}>
         <div className={styles.field} style={{ flex: '0 0 130px' }}>
           <label className={styles.label} htmlFor="ticket-key">Ticket key *</label>
@@ -80,7 +88,14 @@ export function TicketForm({ weekId, initial, onSuccess, onCancel }: TicketFormP
           className={styles.input}
           type="url"
           value={url}
-          onChange={(e) => setUrl(e.target.value)}
+          onChange={(e) => {
+            const v = e.target.value
+            setUrl(v)
+            if (!ticketKey.trim()) {
+              const match = v.match(/\/browse\/([A-Z][A-Z0-9]+-\d+)/i)
+              if (match?.[1]) setTicketKey(match[1].toUpperCase())
+            }
+          }}
           placeholder="https://yourorg.atlassian.net/browse/..."
           required
         />
@@ -97,17 +112,6 @@ export function TicketForm({ weekId, initial, onSuccess, onCancel }: TicketFormP
           rows={2}
         />
       </div>
-
-      {error && <p className={styles.error}>{error}</p>}
-
-      <div className={styles.actions}>
-        <Button type="submit" size="sm" disabled={isPending || !ticketKey.trim() || !title.trim() || !url.trim()}>
-          {isPending ? 'Saving…' : initial ? 'Save changes' : 'Add ticket'}
-        </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-          Cancel
-        </Button>
-      </div>
-    </form>
+    </FormShell>
   )
 }

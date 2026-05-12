@@ -19,6 +19,15 @@ type NotesSectionProps = {
 
 export function NotesSection({ weekId, items }: NotesSectionProps) {
   const { editing, openAdd, openEdit, close } = useSectionState()
+  const [isDeleting, startDelete] = useTransition()
+
+  function handleDelete(id: string) {
+    if (!confirm('Delete this note?')) return
+    startDelete(async () => {
+      await deleteNote(id, weekId)
+      close()
+    })
+  }
 
   return (
     <SectionShell
@@ -34,9 +43,22 @@ export function NotesSection({ weekId, items }: NotesSectionProps) {
 
       {items.map((note) =>
         editing.type === 'edit' && editing.id === note.id ? (
-          <NoteForm key={note.id} weekId={weekId} initial={note} onSuccess={close} onCancel={close} />
+          <NoteForm
+            key={note.id}
+            weekId={weekId}
+            initial={note}
+            onSuccess={close}
+            onCancel={close}
+            onDelete={() => handleDelete(note.id)}
+          />
         ) : (
-          <NoteItem key={note.id} note={note} weekId={weekId} onEdit={() => openEdit(note.id)} />
+          <NoteItem
+            key={note.id}
+            note={note}
+            weekId={weekId}
+            onEdit={() => openEdit(note.id)}
+            isPending={isDeleting}
+          />
         ),
       )}
 
@@ -51,19 +73,15 @@ type NoteItemProps = {
   note: Note
   weekId: string
   onEdit: () => void
+  isPending: boolean
 }
 
-function NoteItem({ note, weekId, onEdit }: NoteItemProps) {
-  const [isPending, startTransition] = useTransition()
+function NoteItem({ note, weekId, onEdit, isPending }: NoteItemProps) {
   const [isPolishing, setIsPolishing] = useTransition()
   const [polishError, setPolishError] = useState<string | null>(null)
 
-  function handleDelete() {
-    if (!confirm('Delete this note?')) return
-    startTransition(async () => { await deleteNote(note.id, weekId) })
-  }
-
-  function handlePolish() {
+  function handlePolish(e: React.MouseEvent) {
+    e.stopPropagation()
     setPolishError(null)
     setIsPolishing(async () => {
       const result = await polishNote(note.id, weekId)
@@ -77,7 +95,13 @@ function NoteItem({ note, weekId, onEdit }: NoteItemProps) {
   const busy = isPending || isPolishing
 
   return (
-    <div className={`${styles.noteItem} ${busy ? styles.itemPending : ''}`}>
+    <div
+      className={`${styles.noteItem} ${styles.clickableItem} ${busy ? styles.itemPending : ''}`}
+      onClick={onEdit}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => { if (e.key === 'Enter') onEdit() }}
+    >
       <MarkdownContent content={note.content} className={styles.noteContent} />
       {polishError && (
         <span className={styles.polishError}>{polishError}</span>
@@ -89,23 +113,15 @@ function NoteItem({ note, weekId, onEdit }: NoteItemProps) {
             <span className={styles.noteEdited}> · edited {formatDateTime(note.updatedAt)}</span>
           )}
         </span>
-        <div className={styles.itemControls} style={{ opacity: 1, position: 'static', marginLeft: 0 }}>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handlePolish}
-            disabled={busy}
-            title="Rewrite professionally with AI"
-          >
-            {isPolishing ? 'Polishing…' : '✦ Polish'}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={onEdit} disabled={busy} title="Edit">
-            ✎
-          </Button>
-          <Button variant="danger" size="sm" onClick={handleDelete} disabled={busy} title="Delete">
-            ✕
-          </Button>
-        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={handlePolish}
+          disabled={busy}
+          title="Rewrite professionally with AI"
+        >
+          {isPolishing ? 'Polishing…' : '✦ Polish'}
+        </Button>
       </div>
     </div>
   )
