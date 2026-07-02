@@ -27,15 +27,18 @@ export async function generateMetadata({ params }: WeekPageProps): Promise<Metad
 export default async function WeekPage({ params }: WeekPageProps) {
   const { id } = await params
 
-  const week = await prisma.week.findUnique({
-    where: { id },
-    include: {
-      pullRequests: { orderBy: { createdAt: 'asc' } },
-      tickets: { orderBy: { createdAt: 'asc' } },
-      achievements: { orderBy: { createdAt: 'asc' } },
-      notes: { orderBy: { createdAt: 'asc' } },
-    },
-  })
+  const [week, initiatives] = await Promise.all([
+    prisma.week.findUnique({
+      where: { id },
+      include: {
+        pullRequests: { orderBy: { createdAt: 'asc' } },
+        tickets: { orderBy: { createdAt: 'asc' } },
+        achievements: { orderBy: { createdAt: 'asc' } },
+        notes: { orderBy: { createdAt: 'asc' } },
+      },
+    }),
+    prisma.initiative.findMany({ orderBy: [{ status: 'asc' }, { startedAt: 'desc' }] }),
+  ])
 
   if (!week) notFound()
 
@@ -60,7 +63,7 @@ export default async function WeekPage({ params }: WeekPageProps) {
 
           <WeeklySummary weekId={week.id} initialSummary={week.summary} createdAt={week.createdAt} updatedAt={week.updatedAt} />
 
-          <AchievementSection weekId={week.id} items={week.achievements} />
+          <AchievementSection weekId={week.id} items={week.achievements} initiatives={initiatives} />
 
           <PRSection weekId={week.id} items={week.pullRequests} tickets={week.tickets} />
 

@@ -1,0 +1,190 @@
+@use '../../styles/variables' as *;
+
+.page {
+  max-width: $content-max-width;
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+}
+
+.pageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pageTitle {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+  letter-spacing: -0.02em;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.sectionLabel {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  color: $color-text-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.card {
+  display: block;
+  padding: $space-4 $space-5;
+  background: $color-surface;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+
+  &:hover {
+    background: #F8FAFC;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  }
+}
+
+.cardMain {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  flex-wrap: wrap;
+}
+
+.cardTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin: 0;
+  line-height: $line-height-tight;
+}
+
+.cardDescription {
+  font-size: $font-size-base;
+  color: $color-text-secondary;
+  margin: 0;
+  line-height: $line-height-normal;
+}
+
+.cardMeta {
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+}
+
+// ─── Initiative detail page ───────────────────────────────────────────────────
+
+.detailHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-4;
+}
+
+.detailTitleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.backLink {
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+  text-decoration: none;
+  margin-bottom: $space-1;
+
+  &:hover {
+    color: $color-text-secondary;
+  }
+}
+
+.detailMeta {
+  display: flex;
+  gap: $space-2;
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+  flex-wrap: wrap;
+}
+
+.detailDescription {
+  font-size: $font-size-base;
+  color: $color-text-secondary;
+  line-height: $line-height-normal;
+  margin: 0;
+}
+
+.weekGroup {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.weekLabel {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  color: $color-text-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0;
+}
+
+.achievementCard {
+  padding: $space-4;
+  background: $color-surface;
+  border: 1px solid #E2E8F0;
+  border-radius: $radius;
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.achievementHeader {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  flex-wrap: wrap;
+}
+
+.achievementTitle {
+  font-size: $font-size-base;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+  margin: 0;
+}
+
+.achievementDetail {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: $line-height-normal;
+  margin: 0;
+}
+
+.weekLink {
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+  text-decoration: none;
+
+  &:hover {
+    color: $color-accent;
+    text-decoration: underline;
+  }
+}

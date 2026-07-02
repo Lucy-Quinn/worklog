@@ -2,12 +2,15 @@
 
 import { useState, useTransition } from 'react'
 import { FormShell } from '@/components/ui/FormShell'
+import { Button } from '@/components/ui/Button'
 import { createAchievement, updateAchievement } from '@/app/actions/achievements'
-import type { Achievement, AchievementCategory } from '@/types'
+import { createInitiative } from '@/app/actions/initiatives'
+import type { Achievement, AchievementCategory, Initiative } from '@/types'
 import styles from '../forms.module.scss'
 
 type AchievementFormProps = {
   weekId: string
+  initiatives: Initiative[]
   initial?: Achievement
   onSuccess: () => void
   onCancel: () => void
@@ -47,10 +50,19 @@ const CATEGORIES: { value: AchievementCategory; label: string; titlePlaceholder:
   },
 ]
 
-export function AchievementForm({ weekId, initial, onSuccess, onCancel, onDelete }: AchievementFormProps) {
+export function AchievementForm({ weekId, initiatives: initialInitiatives, initial, onSuccess, onCancel, onDelete }: AchievementFormProps) {
   const [title, setTitle] = useState(initial?.title ?? '')
   const [detail, setDetail] = useState(initial?.detail ?? '')
   const [category, setCategory] = useState<AchievementCategory>((initial?.category as AchievementCategory | undefined) ?? 'DELIVERY')
+  const [initiativeId, setInitiativeId] = useState<string>(initial?.initiativeId ?? '')
+  const [initiatives, setInitiatives] = useState<Initiative[]>(initialInitiatives)
+
+  // Inline new-initiative state
+  const [isCreatingInitiative, setIsCreatingInitiative] = useState(false)
+  const [newInitiativeTitle, setNewInitiativeTitle] = useState('')
+  const [initiativeError, setInitiativeError] = useState('')
+  const [isCreatingInitiativePending, startCreateInitiative] = useTransition()
+
   const [error, setError] = useState('')
   const [isPending, startTransition] = useTransition()
 
@@ -66,6 +78,7 @@ export function AchievementForm({ weekId, initial, onSuccess, onCancel, onDelete
         title: title.trim(),
         detail: detail.trim() || undefined,
         category,
+        initiativeId: initiativeId || null,
       }
       const result = initial
         ? await updateAchievement(initial.id, weekId, data)
@@ -73,6 +86,25 @@ export function AchievementForm({ weekId, initial, onSuccess, onCancel, onDelete
 
       if (result.success) onSuccess()
       else setError(result.error)
+    })
+  }
+
+  function handleCreateInitiative() {
+    if (!newInitiativeTitle.trim()) return
+    setInitiativeError('')
+    startCreateInitiative(async () => {
+      const result = await createInitiative({
+        title: newInitiativeTitle.trim(),
+        status: 'ACTIVE',
+      })
+      if (result.success) {
+        setInitiatives([...initiatives, result.data])
+        setInitiativeId(result.data.id)
+        setNewInitiativeTitle('')
+        setIsCreatingInitiative(false)
+      } else {
+        setInitiativeError(result.error)
+      }
     })
   }
 
@@ -112,6 +144,67 @@ export function AchievementForm({ weekId, initial, onSuccess, onCancel, onDelete
             ))}
           </select>
         </div>
+      </div>
+
+      <div className={styles.field}>
+        <div className={styles.labelRow}>
+          <label className={styles.label} htmlFor="ach-initiative">Initiative (optional)</label>
+          {!isCreatingInitiative && (
+            <button
+              type="button"
+              className={styles.inlineLink}
+              onClick={() => setIsCreatingInitiative(true)}
+            >
+              + New initiative
+            </button>
+          )}
+        </div>
+        {isCreatingInitiative ? (
+          <div className={styles.inlineCreate}>
+            <input
+              className={styles.input}
+              value={newInitiativeTitle}
+              onChange={(e) => setNewInitiativeTitle(e.target.value)}
+              placeholder="e.g. Mobile Optimisation Sprint"
+              autoFocus
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') { e.preventDefault(); handleCreateInitiative() }
+                if (e.key === 'Escape') { setIsCreatingInitiative(false); setNewInitiativeTitle(''); setInitiativeError('') }
+              }}
+            />
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleCreateInitiative}
+              disabled={!newInitiativeTitle.trim() || isCreatingInitiativePending}
+            >
+              {isCreatingInitiativePending ? 'Creating…' : 'Create'}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => { setIsCreatingInitiative(false); setNewInitiativeTitle(''); setInitiativeError('') }}
+            >
+              Cancel
+            </Button>
+          </div>
+        ) : (
+          <select
+            id="ach-initiative"
+            className={styles.select}
+            value={initiativeId}
+            onChange={(e) => setInitiativeId(e.target.value)}
+          >
+            <option value="">— No initiative —</option>
+            {initiatives.map((i) => (
+              <option key={i.id} value={i.id}>
+                {i.title}{i.status === 'COMPLETED' ? ' (completed)' : ''}
+              </option>
+            ))}
+          </select>
+        )}
+        {initiativeError && <p className={styles.error}>{initiativeError}</p>}
       </div>
 
       <div className={styles.field}>

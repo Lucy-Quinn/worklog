@@ -53,15 +53,31 @@ model Ticket {
 }
 
 model Achievement {
-  id        String   @id @default(cuid())
-  title     String
-  detail    String?
-  category  String   @default("DELIVERY")
-  weekId    String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String   @id @default(cuid())
+  title        String
+  detail       String?
+  category     String   @default("DELIVERY")
+  weekId       String
+  initiativeId String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  week Week @relation(fields: [weekId], references: [id], onDelete: Cascade)
+  week       Week        @relation(fields: [weekId], references: [id], onDelete: Cascade)
+  initiative Initiative? @relation(fields: [initiativeId], references: [id], onDelete: SetNull)
+}
+
+model Initiative {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  status      String    @default("ACTIVE")
+  category    String?
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  achievements Achievement[]
 }
 
 model Note {

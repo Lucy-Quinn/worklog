@@ -41,6 +41,19 @@ export type Achievement = {
   detail: string | null
   category: string
   weekId: string
+  initiativeId: string | null
+  createdAt: Date
+  updatedAt: Date
+}
+
+export type Initiative = {
+  id: string
+  title: string
+  description: string | null
+  status: string
+  category: string | null
+  startedAt: Date
+  completedAt: Date | null
   createdAt: Date
   updatedAt: Date
 }
@@ -108,6 +121,18 @@ export type AchievementInput = {
   title: string
   detail?: string
   category: AchievementCategory
+  initiativeId?: string | null
+}
+
+export type InitiativeStatus = 'ACTIVE' | 'COMPLETED'
+
+export type InitiativeInput = {
+  title: string
+  description?: string
+  status: InitiativeStatus
+  category?: AchievementCategory | null
+  startedAt?: Date
+  completedAt?: Date | null
 }
 
 // ─── Server action result ─────────────────────────────────────────────────────

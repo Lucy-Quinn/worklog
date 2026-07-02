@@ -132,6 +132,17 @@
   }
 }
 
+.initiativeLink {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  color: $color-accent;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 .itemNotes {
   font-size: $font-size-sm;
   color: $color-text-secondary;
