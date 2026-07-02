@@ -4,6 +4,7 @@ import { useTransition } from 'react'
 import { SectionShell } from '@/components/ui/SectionShell'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Badge } from '@/components/ui/Badge'
+import { MarkdownContent } from '@/components/ui/MarkdownContent'
 import { PRForm } from '@/components/forms/PRForm'
 import { useSectionState } from '@/hooks/useSectionState'
 import { deletePullRequest } from '@/app/actions/pullRequests'
@@ -116,7 +117,7 @@ function PRItem({ pr, tickets, onEdit, isPending }: PRItemProps) {
             </a>
           )}
         </div>
-        {pr.notes && <p className={styles.itemNotes}>{pr.notes}</p>}
+        {pr.notes && <MarkdownContent content={pr.notes} className={styles.itemNotes} />}
       </div>
     </div>
   )

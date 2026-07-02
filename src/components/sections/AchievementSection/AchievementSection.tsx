@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { SectionShell } from '@/components/ui/SectionShell'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Badge } from '@/components/ui/Badge'
+import { MarkdownContent } from '@/components/ui/MarkdownContent'
 import { AchievementForm } from '@/components/forms/AchievementForm'
 import { useSectionState } from '@/hooks/useSectionState'
 import { deleteAchievement } from '@/app/actions/achievements'
@@ -80,6 +81,7 @@ type AchievementItemProps = {
 function AchievementItem({ achievement, initiative, onEdit, isPending }: AchievementItemProps) {
   return (
     <div
+      id={`achievement-${achievement.id}`}
       className={`${styles.item} ${styles.achievementItem} ${styles.clickableItem} ${isPending ? styles.itemPending : ''}`}
       onClick={onEdit}
       role="button"
@@ -88,8 +90,14 @@ function AchievementItem({ achievement, initiative, onEdit, isPending }: Achieve
     >
       <div className={styles.itemMain}>
         <div className={styles.itemHeader}>
+          {achievement.isHighlight && <span className={styles.highlightStar}>★</span>}
           <span className={styles.itemTitle}>{achievement.title}</span>
           <Badge type="category" value={achievement.category as AchievementCategory} />
+          {(achievement.companyValues ?? []).map((v) => (
+            <span key={v} className={styles.valueTag}>
+              {v === 'CARE' ? 'Care' : v === 'DRIVE' ? 'Drive' : v === 'EXCELLENCE' ? 'Excellence' : v}
+            </span>
+          ))}
           {initiative && (
             <Link
               href={`/initiatives/${initiative.id}`}
@@ -101,7 +109,7 @@ function AchievementItem({ achievement, initiative, onEdit, isPending }: Achieve
             </Link>
           )}
         </div>
-        {achievement.detail && <p className={styles.itemNotes}>{achievement.detail}</p>}
+        {achievement.detail && <MarkdownContent content={achievement.detail} className={styles.itemNotes} />}
       </div>
     </div>
   )

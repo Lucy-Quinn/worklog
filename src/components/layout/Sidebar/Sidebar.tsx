@@ -31,6 +31,7 @@ export async function Sidebar() {
         <nav className={styles.nav}>
           <NavItem href="/" label="All Weeks" icon="⊞" />
           <NavItem href="/calendar" label="Calendar" icon="▦" />
+          <NavItem href="/achievements" label="Achievements" icon="◆" />
           <NavItem href="/initiatives" label="Initiatives" icon="◎" />
           <NavItem href="/review" label="Review Mode" icon="✦" />
         </nav>

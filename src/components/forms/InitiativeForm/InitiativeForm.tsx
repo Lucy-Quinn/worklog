@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { FormShell } from '@/components/ui/FormShell'
+import { RichTextarea } from '@/components/ui/RichTextarea'
 import { createInitiative, updateInitiative } from '@/app/actions/initiatives'
 import type { Initiative, InitiativeStatus } from '@/types'
 import styles from '../forms.module.scss'
@@ -135,11 +136,10 @@ export function InitiativeForm({ initial, onSuccess, onCancel, onDelete }: Initi
 
       <div className={styles.field}>
         <label className={styles.label} htmlFor="init-description">Description (optional)</label>
-        <textarea
+        <RichTextarea
           id="init-description"
-          className={styles.textarea}
           value={description}
-          onChange={(e) => setDescription(e.target.value)}
+          onChange={setDescription}
           placeholder="What's the goal of this initiative? Why does it matter?"
           rows={3}
         />

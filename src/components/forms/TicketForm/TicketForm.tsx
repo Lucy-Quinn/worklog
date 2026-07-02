@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { FormShell } from '@/components/ui/FormShell'
+import { RichTextarea } from '@/components/ui/RichTextarea'
 import { createTicket, updateTicket } from '@/app/actions/tickets'
 import type { Ticket } from '@/types'
 import styles from '../forms.module.scss'
@@ -103,11 +104,10 @@ export function TicketForm({ weekId, initial, onSuccess, onCancel, onDelete }: T
 
       <div className={styles.field}>
         <label className={styles.label} htmlFor="ticket-notes">Notes (optional)</label>
-        <textarea
+        <RichTextarea
           id="ticket-notes"
-          className={styles.textarea}
           value={notes}
-          onChange={(e) => setNotes(e.target.value)}
+          onChange={setNotes}
           placeholder="Any context worth remembering"
           rows={2}
         />

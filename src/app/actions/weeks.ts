@@ -1,6 +1,5 @@
 'use server'
 
-import { GoogleGenerativeAI } from '@google/generative-ai'
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { getWeekStart } from '@/lib/utils'
@@ -72,22 +71,3 @@ export async function deleteWeek(weekId: string): Promise<ActionResult> {
   }
 }
 
-export async function polishSummary(weekId: string, currentContent: string): Promise<ActionResult<string>> {
-  const apiKey = process.env.GEMINI_API_KEY
-  if (!apiKey) return { success: false, error: 'No Gemini API key configured.' }
-  try {
-    const genAI = new GoogleGenerativeAI(apiKey)
-    const model = genAI.getGenerativeModel({ model: 'gemma-3-4b-it' })
-    const result = await model.generateContent(
-      `Rewrite the following weekly work summary to be clear, concise, and professional. Fix any spelling or grammar mistakes. Preserve all information and meaning. Return only the rewritten text — no explanations, no preamble.\n\n${currentContent}`,
-    )
-    const polished = result.response.text().trim()
-    await prisma.week.update({ where: { id: weekId }, data: { summary: polished } })
-    revalidatePath('/')
-    revalidatePath(`/weeks/${weekId}`)
-    return { success: true, data: polished }
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e)
-    return { success: false, error: `Failed to polish summary: ${msg}` }
-  }
-}

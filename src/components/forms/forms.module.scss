@@ -96,3 +96,58 @@
   min-height: 72px;
   line-height: $line-height-normal;
 }
+
+.valueChips {
+  display: flex;
+  gap: $space-2;
+  flex-wrap: wrap;
+}
+
+.valueChip {
+  padding: $space-1 $space-3;
+  border-radius: 20px;
+  border: 1px solid $color-border;
+  background: transparent;
+  font-family: $font-family;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-secondary;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: $color-accent;
+    color: $color-accent;
+  }
+}
+
+.valueChipActive {
+  background: $color-accent-bg;
+  border-color: $color-accent-border;
+  color: $color-accent;
+}
+
+.highlightToggle {
+  align-self: flex-start;
+  padding: $space-1 $space-3;
+  border-radius: 20px;
+  border: 1px solid $color-border;
+  background: transparent;
+  font-family: $font-family;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-muted;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: #D97706;
+    color: #D97706;
+  }
+}
+
+.highlightToggleActive {
+  background: #FEF3C7;
+  border-color: #D97706;
+  color: #D97706;
+}

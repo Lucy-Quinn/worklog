@@ -108,11 +108,38 @@ export function RichTextarea({
     })
   }
 
+  function applyLink() {
+    const el = ref.current
+    if (!el) return
+    const { selectionStart: start, selectionEnd: end } = el
+    const selected = value.slice(start, end)
+    const url = window.prompt('URL:')
+    if (!url) return
+    const label = selected || 'link'
+    const inserted = `[${label}](${url})`
+    const newValue = value.slice(0, start) + inserted + value.slice(end)
+    onChange(newValue)
+    requestAnimationFrame(() => {
+      el.focus()
+      if (!selected) {
+        // Select the "link" placeholder so the user can type their label
+        el.setSelectionRange(start + 1, start + 5)
+      } else {
+        el.setSelectionRange(start + inserted.length, start + inserted.length)
+      }
+    })
+  }
+
   function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
     // Bold: Cmd/Ctrl + B
     if ((e.metaKey || e.ctrlKey) && e.key === 'b') {
       e.preventDefault()
       applyWrap(BOLD)
+    }
+    // Link: Cmd/Ctrl + K
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault()
+      applyLink()
     }
     // Continue list on Enter
     if (e.key === 'Enter') {
@@ -187,6 +214,16 @@ export function RichTextarea({
           aria-label="Numbered list"
         >
           <span className={styles.listIcon}>1≡</span>
+        </button>
+        <div className={styles.divider} />
+        <button
+          type="button"
+          className={styles.toolButton}
+          onClick={applyLink}
+          title="Link (⌘K)"
+          aria-label="Insert link"
+        >
+          <span className={styles.listIcon}>⌘K</span>
         </button>
       </div>
       <textarea

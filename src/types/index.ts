@@ -42,6 +42,8 @@ export type Achievement = {
   category: string
   weekId: string
   initiativeId: string | null
+  isHighlight: boolean
+  companyValues: string[]
   createdAt: Date
   updatedAt: Date
 }
@@ -70,12 +72,16 @@ export type Note = {
 
 export type PRStatus = 'OPENED' | 'MERGED' | 'REVIEWED'
 
+export type CompanyValue = 'CARE' | 'DRIVE' | 'EXCELLENCE'
+
 export type AchievementCategory =
   | 'IMPACT'
   | 'COLLABORATION'
   | 'INITIATIVE'
   | 'DELIVERY'
   | 'QUALITY'
+  | 'RECOGNITION'
+  | 'LEADERSHIP'
 
 // ─── Composite types with relations ──────────────────────────────────────────
 
@@ -98,6 +104,7 @@ export type WeekWithRelations = Week & {
 
 export type AchievementWithWeek = Achievement & {
   week: Pick<Week, 'id' | 'weekStart' | 'aiReviewSummary'>
+  initiative: { id: string; title: string } | null
 }
 
 // ─── Form input types ─────────────────────────────────────────────────────────
@@ -122,6 +129,8 @@ export type AchievementInput = {
   detail?: string
   category: AchievementCategory
   initiativeId?: string | null
+  isHighlight?: boolean
+  companyValues?: string[]
 }
 
 export type InitiativeStatus = 'ACTIVE' | 'COMPLETED'

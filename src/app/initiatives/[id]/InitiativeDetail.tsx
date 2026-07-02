@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { MarkdownContent } from '@/components/ui/MarkdownContent'
 import { InitiativeForm } from '@/components/forms/InitiativeForm'
 import { deleteInitiative } from '@/app/actions/initiatives'
 import { formatWeekRange } from '@/lib/utils'
@@ -87,7 +88,7 @@ export function InitiativeDetail({ initiative, weekGroups }: Props) {
           )}
         </div>
         {initiative.description && !isEditing && (
-          <p className={styles.detailDescription}>{initiative.description}</p>
+          <MarkdownContent content={initiative.description ?? ''} className={styles.detailDescription} />
         )}
       </div>
 
@@ -117,7 +118,7 @@ export function InitiativeDetail({ initiative, weekGroups }: Props) {
                 <h3 className={styles.achievementTitle}>{a.title}</h3>
                 <Badge type="category" value={a.category as AchievementCategory} />
               </div>
-              {a.detail && <p className={styles.achievementDetail}>{a.detail}</p>}
+              {a.detail && <MarkdownContent content={a.detail} className={styles.achievementDetail} />}
             </div>
           ))}
         </div>

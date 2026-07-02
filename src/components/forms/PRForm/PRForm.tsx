@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { FormShell } from '@/components/ui/FormShell'
+import { RichTextarea } from '@/components/ui/RichTextarea'
 import { createPullRequest, updatePullRequest } from '@/app/actions/pullRequests'
 import type { PullRequest, PRStatus, Ticket } from '@/types'
 import styles from '../forms.module.scss'
@@ -129,11 +130,10 @@ export function PRForm({ weekId, tickets, initial, onSuccess, onCancel, onDelete
 
       <div className={styles.field}>
         <label className={styles.label} htmlFor="pr-notes">Notes (optional)</label>
-        <textarea
+        <RichTextarea
           id="pr-notes"
-          className={styles.textarea}
           value={notes}
-          onChange={(e) => setNotes(e.target.value)}
+          onChange={setNotes}
           placeholder="Any context worth remembering"
           rows={2}
         />

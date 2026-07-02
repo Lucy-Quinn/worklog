@@ -6,6 +6,7 @@
 .item {
   @include item-row;
   align-items: center;
+  scroll-margin-top: $space-8;
 }
 
 .clickableItem {
@@ -130,6 +131,27 @@
   &:hover {
     text-decoration: underline;
   }
+}
+
+.highlightStar {
+  font-size: $font-size-sm;
+  color: #D97706;
+  flex-shrink: 0;
+}
+
+.valueTags {
+  display: flex;
+  gap: $space-1;
+  flex-wrap: wrap;
+}
+
+.valueTag {
+  font-size: $font-size-xs;
+  color: $color-accent;
+  background: $color-accent-bg;
+  border-radius: 10px;
+  padding: 1px $space-2;
+  font-weight: $font-weight-medium;
 }
 
 .initiativeLink {

@@ -1,13 +1,12 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useTransition } from 'react'
 import { SectionShell } from '@/components/ui/SectionShell'
 import { EmptyState } from '@/components/ui/EmptyState'
-import { Button } from '@/components/ui/Button'
 import { MarkdownContent } from '@/components/ui/MarkdownContent'
 import { NoteForm } from '@/components/forms/NoteForm'
 import { useSectionState } from '@/hooks/useSectionState'
-import { deleteNote, polishNote } from '@/app/actions/notes'
+import { deleteNote } from '@/app/actions/notes'
 import { formatDateTime } from '@/lib/utils'
 import type { Note } from '@/types'
 import styles from '../sections.module.scss'
@@ -76,36 +75,16 @@ type NoteItemProps = {
   isPending: boolean
 }
 
-function NoteItem({ note, weekId, onEdit, isPending }: NoteItemProps) {
-  const [isPolishing, setIsPolishing] = useTransition()
-  const [polishError, setPolishError] = useState<string | null>(null)
-
-  function handlePolish(e: React.MouseEvent) {
-    e.stopPropagation()
-    setPolishError(null)
-    setIsPolishing(async () => {
-      const result = await polishNote(note.id, weekId)
-      if (!result.success) {
-        console.error('[Polish note]', result.error)
-        setPolishError('Something went wrong while polishing. Please try again.')
-      }
-    })
-  }
-
-  const busy = isPending || isPolishing
-
+function NoteItem({ note, weekId: _weekId, onEdit, isPending }: NoteItemProps) {
   return (
     <div
-      className={`${styles.noteItem} ${styles.clickableItem} ${busy ? styles.itemPending : ''}`}
+      className={`${styles.noteItem} ${styles.clickableItem} ${isPending ? styles.itemPending : ''}`}
       onClick={onEdit}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => { if (e.key === 'Enter') onEdit() }}
     >
       <MarkdownContent content={note.content} className={styles.noteContent} />
-      {polishError && (
-        <span className={styles.polishError}>{polishError}</span>
-      )}
       <div className={styles.noteMeta}>
         <span className={styles.noteTime}>
           Created {formatDateTime(note.createdAt)}
@@ -113,15 +92,6 @@ function NoteItem({ note, weekId, onEdit, isPending }: NoteItemProps) {
             <span className={styles.noteEdited}> · edited {formatDateTime(note.updatedAt)}</span>
           )}
         </span>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={handlePolish}
-          disabled={busy}
-          title="Rewrite professionally with AI"
-        >
-          {isPolishing ? 'Polishing…' : '✦ Polish'}
-        </Button>
       </div>
     </div>
   )

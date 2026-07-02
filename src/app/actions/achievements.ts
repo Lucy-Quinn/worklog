@@ -15,10 +15,19 @@ export async function createAchievement(
   data: AchievementInput,
 ): Promise<ActionResult<Achievement>> {
   try {
-    const achievement = await prisma.achievement.create({ data: { ...data, weekId } })
+    const { companyValues, isHighlight, ...rest } = data
+    const achievement = await prisma.achievement.create({
+      data: {
+        ...rest,
+        weekId,
+        isHighlight: isHighlight ?? false,
+        companyValues: companyValues ?? [],
+      },
+    })
     revalidate(weekId)
-    return { success: true, data: achievement }
-  } catch {
+    return { success: true, data: achievement as Achievement }
+  } catch (e) {
+    console.error('createAchievement error:', e)
     return { success: false, error: 'Failed to create achievement.' }
   }
 }
@@ -29,10 +38,19 @@ export async function updateAchievement(
   data: Partial<AchievementInput>,
 ): Promise<ActionResult<Achievement>> {
   try {
-    const achievement = await prisma.achievement.update({ where: { id }, data })
+    const { companyValues, isHighlight, ...rest } = data
+    const achievement = await prisma.achievement.update({
+      where: { id },
+      data: {
+        ...rest,
+        ...(isHighlight !== undefined && { isHighlight }),
+        ...(companyValues !== undefined && { companyValues: { set: companyValues } }),
+      },
+    })
     revalidate(weekId)
-    return { success: true, data: achievement }
-  } catch {
+    return { success: true, data: achievement as Achievement }
+  } catch (e) {
+    console.error('updateAchievement error:', e)
     return { success: false, error: 'Failed to update achievement.' }
   }
 }
@@ -51,7 +69,7 @@ export async function getAchievementsForReview(
   from: Date,
   to: Date,
 ): Promise<AchievementWithWeek[]> {
-  return prisma.achievement.findMany({
+  const results = await prisma.achievement.findMany({
     where: {
       week: {
         weekStart: { gte: from, lte: to },
@@ -59,7 +77,9 @@ export async function getAchievementsForReview(
     },
     include: {
       week: { select: { id: true, weekStart: true, aiReviewSummary: true } },
+      initiative: { select: { id: true, title: true } },
     },
     orderBy: { week: { weekStart: 'desc' } },
   })
+  return results.map((a) => ({ ...a, companyValues: a.companyValues ?? [], isHighlight: a.isHighlight ?? false }))
 }

@@ -2,7 +2,6 @@
 @use '../../styles/mixins' as *;
 
 .page {
-  max-width: $content-max-width;
   display: flex;
   flex-direction: column;
   gap: $space-6;
@@ -87,14 +86,59 @@
   gap: $space-4;
 }
 
+.columnHeader {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
 .columnTitle {
   font-size: $font-size-md;
   font-weight: $font-weight-semibold;
   color: $color-text-primary;
-  margin: 0 0 $space-1;
+  margin: 0;
   display: flex;
   align-items: center;
   gap: $space-2;
+}
+
+// ─── Review controls (highlights + value filter) ──────────────────────────────
+
+.reviewControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  align-items: center;
+}
+
+.valueChips {
+  display: flex;
+  gap: $space-2;
+  flex-wrap: wrap;
+}
+
+.controlChip {
+  padding: $space-1 $space-3;
+  border-radius: 20px;
+  border: 1px solid $color-border;
+  background: transparent;
+  font-family: $font-family;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-secondary;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: $color-accent;
+    color: $color-accent;
+  }
+}
+
+.controlChipActive {
+  background: $color-accent-bg;
+  border-color: $color-accent-border;
+  color: $color-accent;
 }
 
 .columnCount {
@@ -123,29 +167,108 @@
   margin: 0 0 $space-3;
 }
 
+// ─── Sections (initiatives / other) ──────────────────────────────────────────
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.sectionLabel {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: $color-text-muted;
+  margin: 0;
+}
+
+.groupCard {
+  @include card;
+  padding: $space-4 $space-5;
+}
+
+.groupHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2;
+  cursor: pointer;
+  user-select: none;
+  margin-bottom: $space-3;
+
+  &:hover .groupTitle {
+    color: $color-accent;
+  }
+}
+
+.groupTitle {
+  font-size: $font-size-base;
+  font-weight: $font-weight-semibold;
+  color: $color-text-secondary;
+  transition: color 0.15s ease;
+}
+
+.chevron {
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.chevronCollapsed {
+  transform: rotate(-90deg);
+}
+
 .achievementList {
   display: flex;
   flex-direction: column;
-  gap: $space-2;
+  gap: $space-1;
 }
 
 .achievementRow {
   display: flex;
   align-items: flex-start;
   gap: $space-3;
-  padding: $space-2 0;
+  padding: $space-3 $space-2;
   border-bottom: 1px solid $color-border;
+  text-decoration: none;
+  color: inherit;
+  border-radius: $radius;
+  margin: 0 (-$space-2);
+  transition: background 0.15s ease;
 
   &:last-child {
     border-bottom: none;
     padding-bottom: 0;
+  }
+
+  &:hover {
+    background: $color-accent-bg;
   }
 }
 
 .achievementContent {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: $space-1;
+  min-width: 0;
+}
+
+.achievementMeta {
+  display: flex;
+  align-items: baseline;
+  gap: $space-2;
+  flex-wrap: wrap;
+}
+
+.weekTag {
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .achievementTitle {
@@ -159,6 +282,29 @@
   font-size: $font-size-sm;
   color: $color-text-secondary;
   line-height: $line-height-normal;
+}
+
+.valueTags {
+  display: flex;
+  gap: $space-1;
+  flex-wrap: wrap;
+  margin-top: $space-1;
+}
+
+.valueTag {
+  font-size: $font-size-xs;
+  color: $color-accent;
+  background: $color-accent-bg;
+  border-radius: 10px;
+  padding: 1px $space-2;
+  font-weight: $font-weight-medium;
+}
+
+.rowStar {
+  color: #D97706;
+  flex-shrink: 0;
+  font-size: $font-size-sm;
+  margin-top: 2px;
 }
 
 .loading {

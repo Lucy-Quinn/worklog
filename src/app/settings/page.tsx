@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { ExportButtons } from './ExportButtons'
+import { ThemeToggle } from '@/components/layout/Sidebar/ThemeToggle'
 import styles from './page.module.scss'
 
 export const metadata: Metadata = { title: 'Settings' }
@@ -18,9 +19,9 @@ export default function SettingsPage() {
             <div className={styles.settingRow}>
               <div className={styles.settingInfo}>
                 <span className={styles.settingLabel}>Theme</span>
-                <span className={styles.settingDesc}>Light mode only for now.</span>
+                <span className={styles.settingDesc}>Toggle between light and dark mode.</span>
               </div>
-              <span className={styles.comingSoon}>Coming soon</span>
+              <ThemeToggle />
             </div>
             <div className={styles.settingRow}>
               <div className={styles.settingInfo}>

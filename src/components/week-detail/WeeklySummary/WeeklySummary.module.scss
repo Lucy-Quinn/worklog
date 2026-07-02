@@ -69,6 +69,8 @@
   cursor: text;
   transition: border-color $transition-fast, background $transition-fast;
   line-height: $line-height-loose;
+  overflow-wrap: break-word;
+  word-break: break-word;
 
   &:hover {
     border-color: $color-border-strong;

@@ -54,15 +54,31 @@ function parseBlocks(text: string): Block[] {
   return blocks
 }
 
-// Render inline formatting: **bold**
+// Render inline formatting: **bold** and [text](url)
 function renderInline(text: string): React.ReactNode[] {
-  const parts = text.split(/(\*\*.*?\*\*)/)
-  return parts.map((part, idx) => {
-    if (part.startsWith('**') && part.endsWith('**')) {
-      return <strong key={idx}>{part.slice(2, -2)}</strong>
+  const pattern = /(\[([^\]]+)\]\(([^)]+)\)|\*\*[^*]+\*\*)/g
+  const nodes: React.ReactNode[] = []
+  let last = 0
+  let key = 0
+  let match: RegExpExecArray | null
+
+  while ((match = pattern.exec(text)) !== null) {
+    if (match.index > last) nodes.push(text.slice(last, match.index))
+    const full = match[0]!
+    if (full.startsWith('[')) {
+      nodes.push(
+        <a key={key++} href={match[3]} target="_blank" rel="noopener noreferrer" className={styles.link} onClick={(e) => e.stopPropagation()}>
+          {match[2]}
+        </a>
+      )
+    } else {
+      nodes.push(<strong key={key++}>{full.slice(2, -2)}</strong>)
     }
-    return part
-  })
+    last = match.index + full.length
+  }
+
+  if (last < text.length) nodes.push(text.slice(last))
+  return nodes
 }
 
 export function MarkdownContent({ content, className }: MarkdownContentProps) {

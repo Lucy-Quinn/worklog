@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { FormShell } from '@/components/ui/FormShell'
 import { Button } from '@/components/ui/Button'
+import { RichTextarea } from '@/components/ui/RichTextarea'
 import { createAchievement, updateAchievement } from '@/app/actions/achievements'
 import { createInitiative } from '@/app/actions/initiatives'
 import type { Achievement, AchievementCategory, Initiative } from '@/types'
@@ -16,6 +17,12 @@ type AchievementFormProps = {
   onCancel: () => void
   onDelete?: () => void
 }
+
+const COMPANY_VALUES = [
+  { value: 'CARE', label: 'Care' },
+  { value: 'DRIVE', label: 'Drive' },
+  { value: 'EXCELLENCE', label: 'Excellence' },
+]
 
 const CATEGORIES: { value: AchievementCategory; label: string; titlePlaceholder: string; detailPlaceholder: string }[] = [
   {
@@ -44,9 +51,21 @@ const CATEGORIES: { value: AchievementCategory; label: string; titlePlaceholder:
   },
   {
     value: 'INITIATIVE',
-    label: 'Initiative',
+    label: 'Growth',
     titlePlaceholder: 'e.g. Proactively flagged a missing rate-limit before launch',
     detailPlaceholder: 'What did you notice or act on that wasn\'t in the plan? What was the result?',
+  },
+  {
+    value: 'RECOGNITION',
+    label: 'Recognition',
+    titlePlaceholder: 'e.g. Promoted to Senior Engineer',
+    detailPlaceholder: 'What was the recognition and what contributed to it?',
+  },
+  {
+    value: 'LEADERSHIP',
+    label: 'Leadership',
+    titlePlaceholder: 'e.g. Led the incident response for the payment outage',
+    detailPlaceholder: 'What did you drive or own? Who did you bring along or unblock?',
   },
 ]
 
@@ -56,6 +75,12 @@ export function AchievementForm({ weekId, initiatives: initialInitiatives, initi
   const [category, setCategory] = useState<AchievementCategory>((initial?.category as AchievementCategory | undefined) ?? 'DELIVERY')
   const [initiativeId, setInitiativeId] = useState<string>(initial?.initiativeId ?? '')
   const [initiatives, setInitiatives] = useState<Initiative[]>(initialInitiatives)
+  const [isHighlight, setIsHighlight] = useState(initial?.isHighlight ?? false)
+  const [companyValues, setCompanyValues] = useState<string[]>(initial?.companyValues ?? [])
+
+  function toggleCompanyValue(v: string) {
+    setCompanyValues(prev => prev.includes(v) ? prev.filter(x => x !== v) : [...prev, v])
+  }
 
   // Inline new-initiative state
   const [isCreatingInitiative, setIsCreatingInitiative] = useState(false)
@@ -79,6 +104,8 @@ export function AchievementForm({ weekId, initiatives: initialInitiatives, initi
         detail: detail.trim() || undefined,
         category,
         initiativeId: initiativeId || null,
+        isHighlight,
+        companyValues,
       }
       const result = initial
         ? await updateAchievement(initial.id, weekId, data)
@@ -209,15 +236,38 @@ export function AchievementForm({ weekId, initiatives: initialInitiatives, initi
 
       <div className={styles.field}>
         <label className={styles.label} htmlFor="ach-detail">Detail (optional)</label>
-        <textarea
+        <RichTextarea
           id="ach-detail"
-          className={styles.textarea}
           value={detail}
-          onChange={(e) => setDetail(e.target.value)}
+          onChange={setDetail}
           placeholder={activeCategoryMeta.detailPlaceholder}
           rows={3}
         />
       </div>
+
+      <div className={styles.field}>
+        <label className={styles.label}>Demonstrates (optional)</label>
+        <div className={styles.valueChips}>
+          {COMPANY_VALUES.map((v) => (
+            <button
+              key={v.value}
+              type="button"
+              className={`${styles.valueChip} ${companyValues.includes(v.value) ? styles.valueChipActive : ''}`}
+              onClick={() => toggleCompanyValue(v.value)}
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <button
+        type="button"
+        className={`${styles.highlightToggle} ${isHighlight ? styles.highlightToggleActive : ''}`}
+        onClick={() => setIsHighlight(!isHighlight)}
+      >
+        {isHighlight ? '★' : '☆'} Highlight for review
+      </button>
     </FormShell>
   )
 }

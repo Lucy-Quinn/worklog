@@ -42,6 +42,10 @@ $color-delivery:         var(--color-delivery);
 $color-delivery-bg:      var(--color-delivery-bg);
 $color-quality:          var(--color-quality);
 $color-quality-bg:       var(--color-quality-bg);
+$color-recognition:      var(--color-recognition);
+$color-recognition-bg:   var(--color-recognition-bg);
+$color-leadership:       var(--color-leadership);
+$color-leadership-bg:    var(--color-leadership-bg);
 
 // Spacing scale (static — not theme-dependent)
 $space-1:  4px;
@@ -74,7 +78,7 @@ $line-height-loose:    1.7;
 
 // Layout (static)
 $sidebar-width:      240px;
-$content-max-width:  820px;
+$content-max-width:  960px;
 
 // Border radius (static)
 $radius-sm: 4px;

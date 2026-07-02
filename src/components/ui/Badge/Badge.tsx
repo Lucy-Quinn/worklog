@@ -28,9 +28,11 @@ const PR_STATUS_LABELS: Record<PRStatus, string> = {
 const CATEGORY_LABELS: Record<AchievementCategory, string> = {
   IMPACT: 'Impact',
   COLLABORATION: 'Collaboration',
-  INITIATIVE: 'Initiative',
+  INITIATIVE: 'Growth',
   DELIVERY: 'Delivery',
   QUALITY: 'Quality',
+  RECOGNITION: 'Recognition',
+  LEADERSHIP: 'Leadership',
 }
 
 export function Badge(props: BadgeProps) {

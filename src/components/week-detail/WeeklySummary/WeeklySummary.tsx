@@ -1,11 +1,10 @@
 'use client'
 
-import { useState, useCallback, useRef, useTransition } from 'react'
-import { updateWeekSummary, polishSummary } from '@/app/actions/weeks'
+import { useState, useCallback, useRef } from 'react'
+import { updateWeekSummary } from '@/app/actions/weeks'
 import { useAutosave } from '@/hooks/useAutosave'
 import { RichTextarea } from '@/components/ui/RichTextarea'
 import { MarkdownContent } from '@/components/ui/MarkdownContent'
-import { Button } from '@/components/ui/Button'
 import { formatDateTime } from '@/lib/utils'
 import styles from './WeeklySummary.module.scss'
 
@@ -20,8 +19,6 @@ export function WeeklySummary({ weekId, initialSummary, createdAt, updatedAt }: 
   const [value, setValue] = useState(initialSummary ?? '')
   const [isEditing, setIsEditing] = useState(false)
   const [lastSavedAt, setLastSavedAt] = useState<Date>(updatedAt)
-  const [polishError, setPolishError] = useState<string | null>(null)
-  const [isPolishing, startPolish] = useTransition()
   // Prevent the blur handler firing when the click is on the toolbar
   const wrapperRef = useRef<HTMLDivElement>(null)
 
@@ -42,21 +39,6 @@ export function WeeklySummary({ weekId, initialSummary, createdAt, updatedAt }: 
     }
   }
 
-  function handlePolish() {
-    if (!value.trim()) return
-    setPolishError(null)
-    startPolish(async () => {
-      const result = await polishSummary(weekId, value)
-      if (result.success) {
-        setValue(result.data)
-        setLastSavedAt(new Date())
-      } else {
-        console.error('[Polish summary]', result.error)
-        setPolishError('Something went wrong while polishing. Please try again.')
-      }
-    })
-  }
-
   const wasEdited = Math.abs(lastSavedAt.getTime() - createdAt.getTime()) > 5000
 
   return (
@@ -64,17 +46,6 @@ export function WeeklySummary({ weekId, initialSummary, createdAt, updatedAt }: 
       <div className={styles.header}>
         <h2 className={styles.title}>Weekly Summary</h2>
         <div className={styles.headerRight}>
-          {value.trim() && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handlePolish}
-              disabled={isPolishing || saveState === 'saving'}
-              title="Rewrite professionally with AI"
-            >
-              {isPolishing ? 'Polishing…' : '✦ Polish'}
-            </Button>
-          )}
           <span className={styles.meta}>
             {saveState === 'saving' && <span className={styles.saving}>Saving…</span>}
             {saveState === 'saved' && <span className={styles.saved}>✓ Saved</span>}
@@ -91,8 +62,6 @@ export function WeeklySummary({ weekId, initialSummary, createdAt, updatedAt }: 
           <span className={styles.historyItem}>· Last saved {formatDateTime(lastSavedAt)}</span>
         )}
       </div>
-
-      {polishError && <p className={styles.polishError}>{polishError}</p>}
 
       {isEditing ? (
         <div ref={wrapperRef} onBlur={handleBlur}>

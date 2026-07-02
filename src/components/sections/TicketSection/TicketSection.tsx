@@ -3,6 +3,7 @@
 import { useTransition } from 'react'
 import { SectionShell } from '@/components/ui/SectionShell'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { MarkdownContent } from '@/components/ui/MarkdownContent'
 import { TicketForm } from '@/components/forms/TicketForm'
 import { useSectionState } from '@/hooks/useSectionState'
 import { deleteTicket } from '@/app/actions/tickets'
@@ -102,7 +103,7 @@ function TicketItem({ ticket, linkedPRs, onEdit, isPending }: TicketItemProps) {
             </span>
           )}
         </div>
-        {ticket.notes && <p className={styles.itemNotes}>{ticket.notes}</p>}
+        {ticket.notes && <MarkdownContent content={ticket.notes} className={styles.itemNotes} />}
       </div>
     </div>
   )
