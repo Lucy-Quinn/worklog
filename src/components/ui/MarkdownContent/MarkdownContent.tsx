@@ -67,7 +67,7 @@ function renderInline(text: string): React.ReactNode[] {
     const full = match[0]!
     if (full.startsWith('[')) {
       nodes.push(
-        <a key={key++} href={match[3]} target="_blank" rel="noopener noreferrer" className={styles.link} onClick={(e) => e.stopPropagation()}>
+        <a key={key++} href={match[3]} target="_blank" rel="noopener noreferrer" className={styles.link} onClick={(event) => event.stopPropagation()}>
           {match[2]}
         </a>
       )

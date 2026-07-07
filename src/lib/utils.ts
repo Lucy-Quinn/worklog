@@ -1,18 +1,18 @@
 // Returns the Monday of the week containing `date`, normalized to UTC midnight.
 // Uses UTC methods throughout to avoid timezone drift.
 export function getWeekStart(date: Date): Date {
-  const d = new Date(date)
-  const diff = (d.getUTCDay() + 6) % 7 // days since Monday (Sun=0 → 6, Mon=1 → 0)
-  d.setUTCDate(d.getUTCDate() - diff)
-  d.setUTCHours(0, 0, 0, 0)
-  return d
+  const dateCopy = new Date(date)
+  const diff = (dateCopy.getUTCDay() + 6) % 7 // days since Monday (Sun=0 → 6, Mon=1 → 0)
+  dateCopy.setUTCDate(dateCopy.getUTCDate() - diff)
+  dateCopy.setUTCHours(0, 0, 0, 0)
+  return dateCopy
 }
 
 // Returns the Friday of the same week as `weekStart`.
 export function getWeekEnd(weekStart: Date): Date {
-  const d = new Date(weekStart)
-  d.setUTCDate(d.getUTCDate() + 4)
-  return d
+  const dateCopy = new Date(weekStart)
+  dateCopy.setUTCDate(dateCopy.getUTCDate() + 4)
+  return dateCopy
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -58,7 +58,7 @@ export function formatDateTime(date: Date): string {
     hour12: true,
   }).formatToParts(date)
 
-  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? ''
   return `${get('month')} ${get('day')} at ${get('hour')}:${get('minute')} ${get('dayPeriod').toLowerCase()}`
 }
 

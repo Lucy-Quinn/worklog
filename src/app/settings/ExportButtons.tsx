@@ -12,53 +12,53 @@ type ExportData = Awaited<ReturnType<typeof getExportData>>
 
 // ─── Formatters ──────────────────────────────────────────────────────────────
 
-function toXLSX(data: ExportData): Blob {
+const toXLSX = (data: ExportData): Blob => {
   const wb = XLSX.utils.book_new()
 
   // Sheet 1 — Pull Requests
   const prRows = data.flatMap((week) =>
-    week.pullRequests.map((pr) => ({
+    week.pullRequests.map((pullRequest) => ({
       Week: formatWeekRange(week.weekStart),
-      Title: pr.title,
-      Status: pr.status,
-      Link: pr.link ?? '',
-      Notes: stripMarkdown(pr.notes ?? ''),
-      Created: formatDate(pr.createdAt),
+      Title: pullRequest.title,
+      Status: pullRequest.status,
+      Link: pullRequest.link ?? '',
+      Notes: stripMarkdown(pullRequest.notes ?? ''),
+      Created: formatDate(pullRequest.createdAt),
     }))
   )
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(prRows), 'Pull Requests')
 
   // Sheet 2 — Tickets
   const ticketRows = data.flatMap((week) =>
-    week.tickets.map((t) => ({
+    week.tickets.map((ticket) => ({
       Week: formatWeekRange(week.weekStart),
-      Key: t.ticketKey,
-      Title: t.title,
-      URL: t.url,
-      Notes: stripMarkdown(t.notes ?? ''),
-      Created: formatDate(t.createdAt),
+      Key: ticket.ticketKey,
+      Title: ticket.title,
+      URL: ticket.url,
+      Notes: stripMarkdown(ticket.notes ?? ''),
+      Created: formatDate(ticket.createdAt),
     }))
   )
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ticketRows), 'Tickets')
 
   // Sheet 3 — Achievements
   const achievementRows = data.flatMap((week) =>
-    week.achievements.map((a) => ({
+    week.achievements.map((achievement) => ({
       Week: formatWeekRange(week.weekStart),
-      Title: a.title,
-      Category: a.category,
-      Detail: stripMarkdown(a.detail ?? ''),
-      Created: formatDate(a.createdAt),
+      Title: achievement.title,
+      Category: achievement.category,
+      Detail: stripMarkdown(achievement.detail ?? ''),
+      Created: formatDate(achievement.createdAt),
     }))
   )
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(achievementRows), 'Achievements')
 
   // Sheet 4 — Notes
   const noteRows = data.flatMap((week) =>
-    week.notes.map((n) => ({
+    week.notes.map((note) => ({
       Week: formatWeekRange(week.weekStart),
-      Date: formatDate(n.createdAt),
-      Content: stripMarkdown(n.content),
+      Date: formatDate(note.createdAt),
+      Content: stripMarkdown(note.content),
     }))
   )
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(noteRows), 'Notes')
@@ -78,12 +78,12 @@ function toXLSX(data: ExportData): Blob {
   })
 }
 
-function toJSON(data: ExportData): string {
+const toJSON = (data: ExportData): string => {
   return JSON.stringify(data, (_, value) =>
     value instanceof Date ? value.toISOString() : value, 2)
 }
 
-function toMarkdown(data: ExportData): string {
+const toMarkdown = (data: ExportData): string => {
   const lines: string[] = ['# Work Log Export', '']
 
   for (const week of data) {
@@ -136,12 +136,12 @@ function toMarkdown(data: ExportData): string {
 
 // ─── Download helper ──────────────────────────────────────────────────────────
 
-function triggerDownload(blob: Blob, filename: string) {
+const triggerDownload = (blob: Blob, filename: string) => {
   const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.click()
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
   URL.revokeObjectURL(url)
 }
 
@@ -150,7 +150,7 @@ function triggerDownload(blob: Blob, filename: string) {
 export function ExportButtons() {
   const [loading, setLoading] = useState<ExportFormat | null>(null)
 
-  async function handleExport(format: ExportFormat) {
+  const handleExport = async (format: ExportFormat) => {
     setLoading(format)
     try {
       const data = await getExportData()

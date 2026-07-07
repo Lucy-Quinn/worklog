@@ -11,15 +11,15 @@ export function useSectionState() {
   const [editing, setEditing] = useState<EditingState>({ type: 'none' })
   const [isPending, startTransition] = useTransition()
 
-  function openAdd() {
+  const openAdd = () => {
     setEditing({ type: 'add' })
   }
 
-  function openEdit(id: string) {
+  const openEdit = (id: string) => {
     setEditing({ type: 'edit', id })
   }
 
-  function close() {
+  const close = () => {
     setEditing({ type: 'none' })
   }
 

@@ -18,7 +18,7 @@ type PRFormProps = {
 
 const PR_STATUSES: { value: PRStatus; label: string }[] = [
   { value: 'OPENED', label: 'Opened' },
-  { value: 'REVIEWED', label: 'Reviewed' },
+  { value: 'REVIEWED', label: 'In review' },
   { value: 'MERGED', label: 'Merged' },
 ]
 
@@ -31,16 +31,16 @@ export function PRForm({ weekId, tickets, initial, onSuccess, onCancel, onDelete
   const [error, setError] = useState('')
   const [isPending, startTransition] = useTransition()
 
-  function handleTicketChange(newId: string) {
+  const handleTicketChange = (newId: string) => {
     setTicketId(newId)
     if (newId && !title.trim()) {
-      const ticket = tickets.find((t) => t.id === newId)
+      const ticket = tickets.find((ticketOption) => ticketOption.id === newId)
       if (ticket) setTitle(ticket.title)
     }
   }
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault()
     if (!title.trim()) return
 
     setError('')
@@ -78,7 +78,7 @@ export function PRForm({ weekId, tickets, initial, onSuccess, onCancel, onDelete
             id="pr-title"
             className={styles.input}
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(event) => setTitle(event.target.value)}
             placeholder="e.g. Refactor auth middleware"
             required
             autoFocus
@@ -90,10 +90,10 @@ export function PRForm({ weekId, tickets, initial, onSuccess, onCancel, onDelete
             id="pr-status"
             className={styles.select}
             value={status}
-            onChange={(e) => setStatus(e.target.value as PRStatus)}
+            onChange={(event) => setStatus(event.target.value as PRStatus)}
           >
-            {PR_STATUSES.map((s) => (
-              <option key={s.value} value={s.value}>{s.label}</option>
+            {PR_STATUSES.map((statusOption) => (
+              <option key={statusOption.value} value={statusOption.value}>{statusOption.label}</option>
             ))}
           </select>
         </div>
@@ -106,7 +106,7 @@ export function PRForm({ weekId, tickets, initial, onSuccess, onCancel, onDelete
           className={styles.input}
           type="url"
           value={link}
-          onChange={(e) => setLink(e.target.value)}
+          onChange={(event) => setLink(event.target.value)}
           placeholder="https://github.com/..."
         />
       </div>
@@ -118,11 +118,11 @@ export function PRForm({ weekId, tickets, initial, onSuccess, onCancel, onDelete
             id="pr-ticket"
             className={styles.select}
             value={ticketId}
-            onChange={(e) => handleTicketChange(e.target.value)}
+            onChange={(event) => handleTicketChange(event.target.value)}
           >
             <option value="">— No linked ticket —</option>
-            {tickets.map((t) => (
-              <option key={t.id} value={t.id}>{t.ticketKey} · {t.title}</option>
+            {tickets.map((ticket) => (
+              <option key={ticket.id} value={ticket.id}>{ticket.ticketKey} · {ticket.title}</option>
             ))}
           </select>
         </div>

@@ -20,7 +20,7 @@ export function NotesSection({ weekId, items }: NotesSectionProps) {
   const { editing, openAdd, openEdit, close } = useSectionState()
   const [isDeleting, startDelete] = useTransition()
 
-  function handleDelete(id: string) {
+  const handleDelete = (id: string) => {
     if (!confirm('Delete this note?')) return
     startDelete(async () => {
       await deleteNote(id, weekId)
@@ -54,7 +54,6 @@ export function NotesSection({ weekId, items }: NotesSectionProps) {
           <NoteItem
             key={note.id}
             note={note}
-            weekId={weekId}
             onEdit={() => openEdit(note.id)}
             isPending={isDeleting}
           />
@@ -70,19 +69,18 @@ export function NotesSection({ weekId, items }: NotesSectionProps) {
 
 type NoteItemProps = {
   note: Note
-  weekId: string
   onEdit: () => void
   isPending: boolean
 }
 
-function NoteItem({ note, weekId: _weekId, onEdit, isPending }: NoteItemProps) {
+const NoteItem = ({ note, onEdit, isPending }: NoteItemProps) => {
   return (
     <div
       className={`${styles.noteItem} ${styles.clickableItem} ${isPending ? styles.itemPending : ''}`}
       onClick={onEdit}
       role="button"
       tabIndex={0}
-      onKeyDown={(e) => { if (e.key === 'Enter') onEdit() }}
+      onKeyDown={(event) => { if (event.key === 'Enter') onEdit() }}
     >
       <MarkdownContent content={note.content} className={styles.noteContent} />
       <div className={styles.noteMeta}>

@@ -17,8 +17,8 @@ export function AddPastWeek() {
   today.setDate(today.getDate() - 1)
   const maxDate = today.toISOString().slice(0, 10)
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault()
     if (!date) return
     setError(null)
     startTransition(async () => {
@@ -49,7 +49,7 @@ export function AddPastWeek() {
         className={styles.dateInput}
         value={date}
         max={maxDate}
-        onChange={(e) => { setDate(e.target.value); setError(null) }}
+        onChange={(event) => { setDate(event.target.value); setError(null) }}
         // eslint-disable-next-line jsx-a11y/no-autofocus
         autoFocus
       />

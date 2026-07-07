@@ -20,14 +20,12 @@ const STATUSES: { value: InitiativeStatus; label: string }[] = [
   { value: 'COMPLETED', label: 'Completed' },
 ]
 
-function toDateInput(d: Date | undefined | null): string {
-  if (!d) return ''
-  return new Date(d).toISOString().slice(0, 10)
+const toDateInput = (date: Date | undefined | null): string => {
+  if (!date) return ''
+  return new Date(date).toISOString().slice(0, 10)
 }
 
-function todayString(): string {
-  return new Date().toISOString().slice(0, 10)
-}
+const todayString = (): string => new Date().toISOString().slice(0, 10)
 
 export function InitiativeForm({ initial, onSuccess, onCancel, onDelete }: InitiativeFormProps) {
   const router = useRouter()
@@ -39,24 +37,28 @@ export function InitiativeForm({ initial, onSuccess, onCancel, onDelete }: Initi
   const [error, setError] = useState('')
   const [isPending, startTransition] = useTransition()
 
-  function handleStatusChange(newStatus: InitiativeStatus) {
+  const handleStatusChange = (newStatus: InitiativeStatus) => {
     setStatus(newStatus)
     if (newStatus === 'COMPLETED' && !completedAt) setCompletedAt(todayString())
     if (newStatus === 'ACTIVE') setCompletedAt('')
   }
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault()
     if (!title.trim()) return
 
     setError('')
     startTransition(async () => {
+      let resolvedCompletedAt: Date | null | undefined
+      if (status === 'COMPLETED' && completedAt) resolvedCompletedAt = new Date(completedAt)
+      else if (status === 'ACTIVE') resolvedCompletedAt = null
+
       const data = {
         title: title.trim(),
         description: description.trim() || undefined,
         status,
         startedAt: startedAt ? new Date(startedAt) : undefined,
-        completedAt: status === 'COMPLETED' && completedAt ? new Date(completedAt) : (status === 'ACTIVE' ? null : undefined),
+        completedAt: resolvedCompletedAt,
       }
       const result = initial
         ? await updateInitiative(initial.id, data)
@@ -88,7 +90,7 @@ export function InitiativeForm({ initial, onSuccess, onCancel, onDelete }: Initi
             id="init-title"
             className={styles.input}
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(event) => setTitle(event.target.value)}
             placeholder="e.g. Mobile Optimisation Sprint"
             required
             autoFocus
@@ -100,10 +102,10 @@ export function InitiativeForm({ initial, onSuccess, onCancel, onDelete }: Initi
             id="init-status"
             className={styles.select}
             value={status}
-            onChange={(e) => handleStatusChange(e.target.value as InitiativeStatus)}
+            onChange={(event) => handleStatusChange(event.target.value as InitiativeStatus)}
           >
-            {STATUSES.map((s) => (
-              <option key={s.value} value={s.value}>{s.label}</option>
+            {STATUSES.map((statusOption) => (
+              <option key={statusOption.value} value={statusOption.value}>{statusOption.label}</option>
             ))}
           </select>
         </div>
@@ -117,7 +119,7 @@ export function InitiativeForm({ initial, onSuccess, onCancel, onDelete }: Initi
             type="date"
             className={styles.input}
             value={startedAt}
-            onChange={(e) => setStartedAt(e.target.value)}
+            onChange={(event) => setStartedAt(event.target.value)}
           />
         </div>
         {status === 'COMPLETED' && (
@@ -128,7 +130,7 @@ export function InitiativeForm({ initial, onSuccess, onCancel, onDelete }: Initi
               type="date"
               className={styles.input}
               value={completedAt}
-              onChange={(e) => setCompletedAt(e.target.value)}
+              onChange={(event) => setCompletedAt(event.target.value)}
             />
           </div>
         )}

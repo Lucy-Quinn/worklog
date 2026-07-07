@@ -6,7 +6,7 @@ import styles from './FormShell.module.scss'
 
 type FormShellProps = {
   children: ReactNode
-  onSubmit: (e: React.FormEvent) => void
+  onSubmit: (event: React.FormEvent) => void
   isPending: boolean
   submitLabel: string
   submitDisabled?: boolean

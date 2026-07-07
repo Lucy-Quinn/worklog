@@ -23,7 +23,7 @@ type WrapAction = {
 const BOLD: WrapAction = {
   before: '**',
   after: '**',
-  detect: (t) => t.startsWith('**') && t.endsWith('**'),
+  detect: (text) => text.startsWith('**') && text.endsWith('**'),
 }
 
 export function RichTextarea({
@@ -37,7 +37,7 @@ export function RichTextarea({
 }: RichTextareaProps) {
   const ref = useRef<HTMLTextAreaElement>(null)
 
-  function applyWrap(action: WrapAction) {
+  const applyWrap = (action: WrapAction) => {
     const el = ref.current
     if (!el) return
     const { selectionStart: start, selectionEnd: end } = el
@@ -69,7 +69,7 @@ export function RichTextarea({
     })
   }
 
-  function applyList(prefix: string) {
+  const applyList = (prefix: string) => {
     const el = ref.current
     if (!el) return
     const { selectionStart: start, selectionEnd: end } = el
@@ -82,7 +82,7 @@ export function RichTextarea({
 
     const lines = block.split('\n')
     // Detect if all lines already have this prefix → toggle off
-    const allPrefixed = lines.every((l) => l.startsWith(prefix) || l.trim() === '')
+    const allPrefixed = lines.every((line) => line.startsWith(prefix) || line.trim() === '')
 
     let counter = 1
     const processed = lines.map((line) => {
@@ -108,7 +108,7 @@ export function RichTextarea({
     })
   }
 
-  function applyLink() {
+  const applyLink = () => {
     const el = ref.current
     if (!el) return
     const { selectionStart: start, selectionEnd: end } = el
@@ -130,19 +130,19 @@ export function RichTextarea({
     })
   }
 
-  function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     // Bold: Cmd/Ctrl + B
-    if ((e.metaKey || e.ctrlKey) && e.key === 'b') {
-      e.preventDefault()
+    if ((event.metaKey || event.ctrlKey) && event.key === 'b') {
+      event.preventDefault()
       applyWrap(BOLD)
     }
     // Link: Cmd/Ctrl + K
-    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-      e.preventDefault()
+    if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
+      event.preventDefault()
       applyLink()
     }
     // Continue list on Enter
-    if (e.key === 'Enter') {
+    if (event.key === 'Enter') {
       const el = ref.current
       if (!el) return
       const pos = el.selectionStart
@@ -155,12 +155,12 @@ export function RichTextarea({
         const prefix = bulletMatch[1] ?? '- '
         // If the line is just the prefix, end the list
         if (currentLine.trim() === prefix.trim()) {
-          e.preventDefault()
+          event.preventDefault()
           const newValue = value.slice(0, lineStart) + '\n' + value.slice(pos)
           onChange(newValue)
           requestAnimationFrame(() => { el.setSelectionRange(lineStart + 1, lineStart + 1) })
         } else {
-          e.preventDefault()
+          event.preventDefault()
           const insert = '\n' + prefix
           const newValue = value.slice(0, pos) + insert + value.slice(pos)
           onChange(newValue)
@@ -169,12 +169,12 @@ export function RichTextarea({
       } else if (numberedMatch) {
         const num = parseInt(numberedMatch[1] ?? '1', 10)
         if (currentLine.trim() === `${num}.`) {
-          e.preventDefault()
+          event.preventDefault()
           const newValue = value.slice(0, lineStart) + '\n' + value.slice(pos)
           onChange(newValue)
           requestAnimationFrame(() => { el.setSelectionRange(lineStart + 1, lineStart + 1) })
         } else {
-          e.preventDefault()
+          event.preventDefault()
           const insert = `\n${num + 1}. `
           const newValue = value.slice(0, pos) + insert + value.slice(pos)
           onChange(newValue)
@@ -231,7 +231,7 @@ export function RichTextarea({
         id={id}
         className={styles.textarea}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(event) => onChange(event.target.value)}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
         rows={rows}

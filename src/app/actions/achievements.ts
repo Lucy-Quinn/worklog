@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import type { ActionResult, AchievementInput, Achievement, AchievementWithWeek } from '@/types'
 
-function revalidate(weekId: string) {
+const revalidate = (weekId: string) => {
   revalidatePath('/')
   revalidatePath(`/weeks/${weekId}`)
   revalidatePath('/review')
@@ -26,8 +26,8 @@ export async function createAchievement(
     })
     revalidate(weekId)
     return { success: true, data: achievement as Achievement }
-  } catch (e) {
-    console.error('createAchievement error:', e)
+  } catch (error) {
+    console.error('createAchievement error:', error)
     return { success: false, error: 'Failed to create achievement.' }
   }
 }
@@ -49,8 +49,8 @@ export async function updateAchievement(
     })
     revalidate(weekId)
     return { success: true, data: achievement as Achievement }
-  } catch (e) {
-    console.error('updateAchievement error:', e)
+  } catch (error) {
+    console.error('updateAchievement error:', error)
     return { success: false, error: 'Failed to update achievement.' }
   }
 }
@@ -81,5 +81,5 @@ export async function getAchievementsForReview(
     },
     orderBy: { week: { weekStart: 'desc' } },
   })
-  return results.map((a) => ({ ...a, companyValues: a.companyValues ?? [], isHighlight: a.isHighlight ?? false }))
+  return results.map((achievement) => ({ ...achievement, companyValues: achievement.companyValues ?? [], isHighlight: achievement.isHighlight ?? false }))
 }

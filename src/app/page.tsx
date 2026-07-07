@@ -29,7 +29,7 @@ export default function HomePage({ searchParams }: HomeProps) {
   )
 }
 
-async function WeeksContent({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+const WeeksContent = async ({ searchParams }: { searchParams: Promise<{ q?: string }> }) => {
   const { q } = await searchParams
 
   const allWeeks = await prisma.week.findMany({
@@ -44,14 +44,14 @@ async function WeeksContent({ searchParams }: { searchParams: Promise<{ q?: stri
     },
   })
 
-  const currentWeek = allWeeks.find((w: WeekWithCounts) => isCurrentWeek(w.weekStart))
+  const currentWeek = allWeeks.find((weekItem: WeekWithCounts) => isCurrentWeek(weekItem.weekStart))
 
   const weeks: WeekWithCounts[] = q
     ? allWeeks.filter((week: WeekWithCounts) => {
         const query = q.toLowerCase()
         return (
           (week.summary ?? '').toLowerCase().includes(query) ||
-          week.achievements.some((a: { title: string }) => a.title.toLowerCase().includes(query))
+          week.achievements.some((achievement: { title: string }) => achievement.title.toLowerCase().includes(query))
         )
       })
     : allWeeks

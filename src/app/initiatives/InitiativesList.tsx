@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { InitiativeForm } from '@/components/forms/InitiativeForm'
+import { formatDate } from '@/lib/utils'
 import styles from './page.module.scss'
 
 type InitiativeRow = {
@@ -17,20 +18,13 @@ type InitiativeRow = {
   achievementCount: number
 }
 
-type Props = { initiatives: InitiativeRow[] }
+type InitiativesListProps = { initiatives: InitiativeRow[] }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
-function formatDate(iso: string): string {
-  const d = new Date(iso)
-  return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`
-}
-
-export function InitiativesList({ initiatives }: Props) {
+export function InitiativesList({ initiatives }: InitiativesListProps) {
   const [isAdding, setIsAdding] = useState(false)
 
-  const active = initiatives.filter((i) => i.status === 'ACTIVE')
-  const completed = initiatives.filter((i) => i.status === 'COMPLETED')
+  const active = initiatives.filter((initiative) => initiative.status === 'ACTIVE')
+  const completed = initiatives.filter((initiative) => initiative.status === 'COMPLETED')
 
   return (
     <div className={styles.page}>
@@ -56,7 +50,7 @@ export function InitiativesList({ initiatives }: Props) {
         <section className={styles.section}>
           <h2 className={styles.sectionLabel}>Active</h2>
           <div className={styles.list}>
-            {active.map((i) => <InitiativeRowCard key={i.id} initiative={i} />)}
+            {active.map((initiative) => <InitiativeRowCard key={initiative.id} initiative={initiative} />)}
           </div>
         </section>
       )}
@@ -65,7 +59,7 @@ export function InitiativesList({ initiatives }: Props) {
         <section className={styles.section}>
           <h2 className={styles.sectionLabel}>Completed</h2>
           <div className={styles.list}>
-            {completed.map((i) => <InitiativeRowCard key={i.id} initiative={i} />)}
+            {completed.map((initiative) => <InitiativeRowCard key={initiative.id} initiative={initiative} />)}
           </div>
         </section>
       )}
@@ -73,7 +67,7 @@ export function InitiativesList({ initiatives }: Props) {
   )
 }
 
-function InitiativeRowCard({ initiative }: { initiative: InitiativeRow }) {
+const InitiativeRowCard = ({ initiative }: { initiative: InitiativeRow }) => {
   return (
     <Link href={`/initiatives/${initiative.id}`} className={styles.card}>
       <div className={styles.cardMain}>
@@ -84,9 +78,9 @@ function InitiativeRowCard({ initiative }: { initiative: InitiativeRow }) {
           <p className={styles.cardDescription}>{initiative.description}</p>
         )}
         <div className={styles.cardMeta}>
-          <span>Started {formatDate(initiative.startedAt)}</span>
+          <span>Started {formatDate(new Date(initiative.startedAt))}</span>
           {initiative.completedAt && (
-            <span> · Completed {formatDate(initiative.completedAt)}</span>
+            <span> · Completed {formatDate(new Date(initiative.completedAt))}</span>
           )}
           <span> · {initiative.achievementCount} achievement{initiative.achievementCount !== 1 ? 's' : ''}</span>
         </div>

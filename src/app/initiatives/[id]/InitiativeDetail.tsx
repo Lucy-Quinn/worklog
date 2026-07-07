@@ -9,7 +9,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { MarkdownContent } from '@/components/ui/MarkdownContent'
 import { InitiativeForm } from '@/components/forms/InitiativeForm'
 import { deleteInitiative } from '@/app/actions/initiatives'
-import { formatWeekRange } from '@/lib/utils'
+import { formatWeekRange, formatDate } from '@/lib/utils'
 import type { Initiative, AchievementCategory } from '@/types'
 import styles from '../page.module.scss'
 
@@ -23,7 +23,7 @@ type InitiativeDTO = {
   completedAt: string | null
 }
 
-type Props = {
+type InitiativeDetailProps = {
   initiative: InitiativeDTO
   weekGroups: {
     weekId: string
@@ -32,19 +32,12 @@ type Props = {
   }[]
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
-function formatDate(iso: string): string {
-  const d = new Date(iso)
-  return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`
-}
-
-export function InitiativeDetail({ initiative, weekGroups }: Props) {
+export function InitiativeDetail({ initiative, weekGroups }: InitiativeDetailProps) {
   const router = useRouter()
   const [isEditing, setIsEditing] = useState(false)
   const [, startDelete] = useTransition()
 
-  function handleDelete() {
+  const handleDelete = () => {
     if (!confirm(`Delete initiative "${initiative.title}"? Linked achievements will be kept (just unlinked).`)) return
     startDelete(async () => {
       const result = await deleteInitiative(initiative.id)
@@ -77,9 +70,9 @@ export function InitiativeDetail({ initiative, weekGroups }: Props) {
               </span>
             </div>
             <div className={styles.detailMeta}>
-              <span>Started {formatDate(initiative.startedAt)}</span>
+              <span>Started {formatDate(new Date(initiative.startedAt))}</span>
               {initiative.completedAt && (
-                <span> · Completed {formatDate(initiative.completedAt)}</span>
+                <span> · Completed {formatDate(new Date(initiative.completedAt))}</span>
               )}
             </div>
           </div>
@@ -112,13 +105,13 @@ export function InitiativeDetail({ initiative, weekGroups }: Props) {
               Week of {formatWeekRange(new Date(group.weekStart))} →
             </span>
           </Link>
-          {group.achievements.map((a) => (
-            <div key={a.id} className={styles.achievementCard}>
+          {group.achievements.map((achievement) => (
+            <div key={achievement.id} className={styles.achievementCard}>
               <div className={styles.achievementHeader}>
-                <h3 className={styles.achievementTitle}>{a.title}</h3>
-                <Badge type="category" value={a.category as AchievementCategory} />
+                <h3 className={styles.achievementTitle}>{achievement.title}</h3>
+                <Badge type="category" value={achievement.category as AchievementCategory} />
               </div>
-              {a.detail && <MarkdownContent content={a.detail} className={styles.achievementDetail} />}
+              {achievement.detail && <MarkdownContent content={achievement.detail} className={styles.achievementDetail} />}
             </div>
           ))}
         </div>

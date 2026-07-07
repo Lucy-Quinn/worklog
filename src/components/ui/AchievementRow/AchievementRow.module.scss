@@ -1,0 +1,84 @@
+@use '../../../styles/variables' as *;
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-4;
+  padding: $space-4 $space-5;
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    background: $color-bg;
+    border-color: $color-accent-border;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  min-width: 0;
+  flex: 1;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  flex-wrap: wrap;
+}
+
+.star {
+  color: #D97706;
+  flex-shrink: 0;
+  font-size: $font-size-sm;
+}
+
+.title {
+  font-size: $font-size-base;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+  line-height: $line-height-tight;
+}
+
+.valueTag {
+  font-size: $font-size-xs;
+  color: $color-accent;
+  background: $color-accent-bg;
+  border-radius: 10px;
+  padding: 1px $space-2;
+  font-weight: $font-weight-medium;
+}
+
+.detail {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: $space-1;
+  flex-shrink: 0;
+}
+
+.initiativeTag {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  color: $color-accent;
+  white-space: nowrap;
+}
+
+.weekTag {
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+  white-space: nowrap;
+}

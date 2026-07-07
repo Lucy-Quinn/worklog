@@ -99,17 +99,17 @@ export function CalendarView({ weeks }: Props) {
   const weekMap = buildWeekMap(weeks)
   const grid = buildGrid(year, month)
 
-  function prevMonth() {
-    if (month === 0) { setMonth(11); setYear(y => y - 1) }
-    else setMonth(m => m - 1)
+  const prevMonth = () => {
+    if (month === 0) { setMonth(11); setYear((prev) => prev - 1) }
+    else setMonth((prev) => prev - 1)
   }
 
-  function nextMonth() {
-    if (month === 11) { setMonth(0); setYear(y => y + 1) }
-    else setMonth(m => m + 1)
+  const nextMonth = () => {
+    if (month === 11) { setMonth(0); setYear((prev) => prev + 1) }
+    else setMonth((prev) => prev + 1)
   }
 
-  function handleAddWeek(monday: Date, mondayKey: string) {
+  const handleAddWeek = (monday: Date, mondayKey: string) => {
     setPendingKey(mondayKey)
     startTransition(async () => {
       const result = await createWeek(monday)
@@ -153,7 +153,7 @@ export function CalendarView({ weeks }: Props) {
                 onClick={entry ? () => router.push(`/weeks/${entry.id}`) : undefined}
                 role={entry ? 'button' : undefined}
                 tabIndex={entry ? 0 : undefined}
-                onKeyDown={entry ? (e) => { if (e.key === 'Enter') router.push(`/weeks/${entry.id}`) } : undefined}
+                onKeyDown={entry ? (event) => { if (event.key === 'Enter') router.push(`/weeks/${entry.id}`) } : undefined}
                 title={buildTooltip(monday, entry)}
               >
                 {week.map((day, colIdx) => {
@@ -181,7 +181,7 @@ export function CalendarView({ weeks }: Props) {
                   <div className={styles.weekMeta}>
                     <button
                       className={styles.addWeekBtn}
-                      onClick={(e) => { e.stopPropagation(); handleAddWeek(monday, mondayKey) }}
+                      onClick={(event) => { event.stopPropagation(); handleAddWeek(monday, mondayKey) }}
                       disabled={isCreating || pendingKey !== null}
                       aria-label="Log this week"
                     >

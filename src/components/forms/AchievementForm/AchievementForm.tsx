@@ -6,8 +6,11 @@ import { Button } from '@/components/ui/Button'
 import { RichTextarea } from '@/components/ui/RichTextarea'
 import { createAchievement, updateAchievement } from '@/app/actions/achievements'
 import { createInitiative } from '@/app/actions/initiatives'
+import { COMPANY_VALUES } from '@/lib/constants'
 import type { Achievement, AchievementCategory, Initiative } from '@/types'
 import styles from '../forms.module.scss'
+
+const FORM_COMPANY_VALUES = COMPANY_VALUES.filter((option) => option.value !== '')
 
 type AchievementFormProps = {
   weekId: string
@@ -17,12 +20,6 @@ type AchievementFormProps = {
   onCancel: () => void
   onDelete?: () => void
 }
-
-const COMPANY_VALUES = [
-  { value: 'CARE', label: 'Care' },
-  { value: 'DRIVE', label: 'Drive' },
-  { value: 'EXCELLENCE', label: 'Excellence' },
-]
 
 const CATEGORIES: { value: AchievementCategory; label: string; titlePlaceholder: string; detailPlaceholder: string }[] = [
   {
@@ -78,8 +75,8 @@ export function AchievementForm({ weekId, initiatives: initialInitiatives, initi
   const [isHighlight, setIsHighlight] = useState(initial?.isHighlight ?? false)
   const [companyValues, setCompanyValues] = useState<string[]>(initial?.companyValues ?? [])
 
-  function toggleCompanyValue(v: string) {
-    setCompanyValues(prev => prev.includes(v) ? prev.filter(x => x !== v) : [...prev, v])
+  const toggleCompanyValue = (companyValue: string) => {
+    setCompanyValues((prev) => prev.includes(companyValue) ? prev.filter((existing) => existing !== companyValue) : [...prev, companyValue])
   }
 
   // Inline new-initiative state
@@ -91,10 +88,10 @@ export function AchievementForm({ weekId, initiatives: initialInitiatives, initi
   const [error, setError] = useState('')
   const [isPending, startTransition] = useTransition()
 
-  const activeCategoryMeta = CATEGORIES.find((c) => c.value === category) ?? CATEGORIES[1]!
+  const activeCategoryMeta = CATEGORIES.find((cat) => cat.value === category) ?? CATEGORIES[1]!
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault()
     if (!title.trim()) return
 
     setError('')
@@ -116,7 +113,7 @@ export function AchievementForm({ weekId, initiatives: initialInitiatives, initi
     })
   }
 
-  function handleCreateInitiative() {
+  const handleCreateInitiative = () => {
     if (!newInitiativeTitle.trim()) return
     setInitiativeError('')
     startCreateInitiative(async () => {
@@ -152,7 +149,7 @@ export function AchievementForm({ weekId, initiatives: initialInitiatives, initi
             id="ach-title"
             className={styles.input}
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(event) => setTitle(event.target.value)}
             placeholder={activeCategoryMeta.titlePlaceholder}
             required
             autoFocus
@@ -164,10 +161,10 @@ export function AchievementForm({ weekId, initiatives: initialInitiatives, initi
             id="ach-category"
             className={styles.select}
             value={category}
-            onChange={(e) => setCategory(e.target.value as AchievementCategory)}
+            onChange={(event) => setCategory(event.target.value as AchievementCategory)}
           >
-            {CATEGORIES.map((c) => (
-              <option key={c.value} value={c.value}>{c.label}</option>
+            {CATEGORIES.map((categoryOption) => (
+              <option key={categoryOption.value} value={categoryOption.value}>{categoryOption.label}</option>
             ))}
           </select>
         </div>
@@ -191,12 +188,12 @@ export function AchievementForm({ weekId, initiatives: initialInitiatives, initi
             <input
               className={styles.input}
               value={newInitiativeTitle}
-              onChange={(e) => setNewInitiativeTitle(e.target.value)}
+              onChange={(event) => setNewInitiativeTitle(event.target.value)}
               placeholder="e.g. Mobile Optimisation Sprint"
               autoFocus
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') { e.preventDefault(); handleCreateInitiative() }
-                if (e.key === 'Escape') { setIsCreatingInitiative(false); setNewInitiativeTitle(''); setInitiativeError('') }
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') { event.preventDefault(); handleCreateInitiative() }
+                if (event.key === 'Escape') { setIsCreatingInitiative(false); setNewInitiativeTitle(''); setInitiativeError('') }
               }}
             />
             <Button
@@ -221,12 +218,12 @@ export function AchievementForm({ weekId, initiatives: initialInitiatives, initi
             id="ach-initiative"
             className={styles.select}
             value={initiativeId}
-            onChange={(e) => setInitiativeId(e.target.value)}
+            onChange={(event) => setInitiativeId(event.target.value)}
           >
             <option value="">— No initiative —</option>
-            {initiatives.map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.title}{i.status === 'COMPLETED' ? ' (completed)' : ''}
+            {initiatives.map((initiative) => (
+              <option key={initiative.id} value={initiative.id}>
+                {initiative.title}{initiative.status === 'COMPLETED' ? ' (completed)' : ''}
               </option>
             ))}
           </select>
@@ -248,14 +245,14 @@ export function AchievementForm({ weekId, initiatives: initialInitiatives, initi
       <div className={styles.field}>
         <label className={styles.label}>Demonstrates (optional)</label>
         <div className={styles.valueChips}>
-          {COMPANY_VALUES.map((v) => (
+          {FORM_COMPANY_VALUES.map((companyValue) => (
             <button
-              key={v.value}
+              key={companyValue.value}
               type="button"
-              className={`${styles.valueChip} ${companyValues.includes(v.value) ? styles.valueChipActive : ''}`}
-              onClick={() => toggleCompanyValue(v.value)}
+              className={`${styles.valueChip} ${companyValues.includes(companyValue.value) ? styles.valueChipActive : ''}`}
+              onClick={() => toggleCompanyValue(companyValue.value)}
             >
-              {v.label}
+              {companyValue.label}
             </button>
           ))}
         </div>

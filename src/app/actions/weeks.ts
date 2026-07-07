@@ -15,9 +15,9 @@ export async function createWeek(weekStart: Date): Promise<ActionResult<WeekWith
     })
     revalidatePath('/')
     return { success: true, data: week }
-  } catch (e) {
+  } catch (error) {
     const isUniqueViolation =
-      e instanceof Error && 'code' in e && (e as { code: string }).code === 'P2002'
+      error instanceof Error && 'code' in error && (error as { code: string }).code === 'P2002'
     if (isUniqueViolation) {
       return { success: false, error: 'A week starting on that date already exists.' }
     }

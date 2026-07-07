@@ -25,8 +25,8 @@ export async function createInitiative(data: InitiativeInput): Promise<ActionRes
     })
     revalidate()
     return { success: true, data: initiative }
-  } catch (e) {
-    console.error('[createInitiative]', e)
+  } catch (error) {
+    console.error('[createInitiative]', error)
     return { success: false, error: 'Failed to create initiative.' }
   }
 }
@@ -55,8 +55,8 @@ export async function updateInitiative(
     })
     revalidate(id)
     return { success: true, data: initiative }
-  } catch (e) {
-    console.error('[updateInitiative]', e)
+  } catch (error) {
+    console.error('[updateInitiative]', error)
     return { success: false, error: 'Failed to update initiative.' }
   }
 }
@@ -66,8 +66,8 @@ export async function deleteInitiative(id: string): Promise<ActionResult> {
     await prisma.initiative.delete({ where: { id } })
     revalidate()
     return { success: true, data: undefined }
-  } catch (e) {
-    console.error('[deleteInitiative]', e)
+  } catch (error) {
+    console.error('[deleteInitiative]', error)
     return { success: false, error: 'Failed to delete initiative.' }
   }
 }

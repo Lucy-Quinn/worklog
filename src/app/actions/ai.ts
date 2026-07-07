@@ -20,9 +20,9 @@ export async function generateAISummary(
 
     const prCount = week.pullRequests.length
     const ticketCount = week.tickets.length
-    const mergedCount = week.pullRequests.filter((pr) => pr.status === 'MERGED').length
-    const categories = [...new Set(week.achievements.map((a) => a.category.toLowerCase().replace('_', ' ')))]
-    const topAchievements = week.achievements.slice(0, 2).map((a) => a.title)
+    const mergedCount = week.pullRequests.filter((pullRequest) => pullRequest.status === 'MERGED').length
+    const categories = [...new Set(week.achievements.map((achievement) => achievement.category.toLowerCase().replace('_', ' ')))]
+    const topAchievements = week.achievements.slice(0, 2).map((achievement) => achievement.title)
 
     const concise = [
       `This week covered ${prCount} pull request${prCount !== 1 ? 's' : ''} (${mergedCount} merged) and ${ticketCount} ticket${ticketCount !== 1 ? 's' : ''}.`,
@@ -42,7 +42,7 @@ export async function generateAISummary(
       categoryText,
       `Delivered ${mergedCount} merged PR${mergedCount !== 1 ? 's' : ''} and progressed ${ticketCount} ticket${ticketCount !== 1 ? 's' : ''} this week.`,
       week.achievements.length > 0
-        ? `Notable achievements include: ${week.achievements.map((a) => a.title).join('; ')}.`
+        ? `Notable achievements include: ${week.achievements.map((achievement) => achievement.title).join('; ')}.`
         : '',
       'Continued to contribute reliably and add measurable value to the team.',
     ]

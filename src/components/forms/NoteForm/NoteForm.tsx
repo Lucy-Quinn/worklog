@@ -20,8 +20,8 @@ export function NoteForm({ weekId, initial, onSuccess, onCancel, onDelete }: Not
   const [error, setError] = useState('')
   const [isPending, startTransition] = useTransition()
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault()
     if (!content.trim()) return
 
     setError('')

@@ -13,7 +13,7 @@ export function NewWeekButton({ currentWeekId }: NewWeekButtonProps) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
 
-  function handleClick() {
+  const handleClick = () => {
     if (currentWeekId) {
       router.push(`/weeks/${currentWeekId}`)
       return
@@ -26,13 +26,15 @@ export function NewWeekButton({ currentWeekId }: NewWeekButtonProps) {
     })
   }
 
+  const buttonLabel = isPending ? 'Opening…' : currentWeekId ? '→ This Week' : '+ This Week'
+
   return (
     <button
       onClick={handleClick}
       disabled={isPending}
       className={`${styles.newWeekButton} ${currentWeekId ? styles.newWeekButtonExists : ''}`}
     >
-      {isPending ? 'Opening…' : currentWeekId ? '→ This Week' : '+ This Week'}
+      {buttonLabel}
     </button>
   )
 }

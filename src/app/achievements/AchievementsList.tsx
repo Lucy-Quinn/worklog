@@ -1,15 +1,14 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
 import { Badge } from '@/components/ui/Badge'
 import { EmptyState } from '@/components/ui/EmptyState'
-import { MarkdownContent } from '@/components/ui/MarkdownContent'
-import { formatWeekRange } from '@/lib/utils'
+import { AchievementRow } from '@/components/ui/AchievementRow'
+import { COMPANY_VALUES } from '@/lib/constants'
 import type { AchievementCategory } from '@/types'
 import styles from './page.module.scss'
 
-type AchievementRow = {
+type AchievementItem = {
   id: string
   title: string
   detail: string | null
@@ -22,16 +21,16 @@ type AchievementRow = {
   companyValues: string[]
 }
 
-type Props = { achievements: AchievementRow[] }
+type AchievementsListProps = { achievements: AchievementItem[] }
 
-const LEGEND: { value: AchievementCategory; label: string; description: string }[] = [
-  { value: 'IMPACT',        label: 'Impact',       description: 'Outcomes that moved the needle — features shipped, metrics improved, decisions made.' },
-  { value: 'DELIVERY',      label: 'Delivery',     description: 'Solid execution. PRs merged, projects completed, tasks shipped reliably.' },
-  { value: 'QUALITY',       label: 'Quality',      description: 'Raising the bar on code, testing, performance, or standards.' },
-  { value: 'COLLABORATION', label: 'Collaboration', description: 'Working across teams, unblocking others, communication, feedback.' },
-  { value: 'INITIATIVE',    label: 'Growth',       description: 'Acting beyond your scope. Self-directed work, proactiveness, learning.' },
-  { value: 'RECOGNITION',   label: 'Recognition',  description: 'Formal acknowledgement — promotions, awards, positive performance feedback.' },
-  { value: 'LEADERSHIP',    label: 'Leadership',   description: 'Operating above your level — driving decisions, mentoring, owning outcomes end-to-end.' },
+const LEGEND: { value: AchievementCategory; description: string }[] = [
+  { value: 'IMPACT',        description: 'Outcomes that moved the needle — features shipped, metrics improved, decisions made.' },
+  { value: 'DELIVERY',      description: 'Solid execution. PRs merged, projects completed, tasks shipped reliably.' },
+  { value: 'QUALITY',       description: 'Raising the bar on code, testing, performance, or standards.' },
+  { value: 'COLLABORATION', description: 'Working across teams, unblocking others, communication, feedback.' },
+  { value: 'INITIATIVE',    description: 'Acting beyond your scope. Self-directed work, proactiveness, learning.' },
+  { value: 'RECOGNITION',   description: 'Formal acknowledgement — promotions, awards, positive performance feedback.' },
+  { value: 'LEADERSHIP',    description: 'Operating above your level — driving decisions, mentoring, owning outcomes end-to-end.' },
 ]
 
 const CATEGORIES: { value: AchievementCategory | 'ALL'; label: string }[] = [
@@ -42,19 +41,10 @@ const CATEGORIES: { value: AchievementCategory | 'ALL'; label: string }[] = [
   { value: 'COLLABORATION', label: 'Collaboration' },
   { value: 'INITIATIVE', label: 'Growth' },
   { value: 'RECOGNITION', label: 'Recognition' },
-  { value: 'LEADERSHIP',  label: 'Leadership' },
+  { value: 'LEADERSHIP', label: 'Leadership' },
 ]
 
-const COMPANY_VALUES: { value: string; label: string }[] = [
-  { value: '', label: 'All values' },
-  { value: 'CARE', label: 'Care' },
-  { value: 'DRIVE', label: 'Drive' },
-  { value: 'EXCELLENCE', label: 'Excellence' },
-]
-
-const VALUE_LABEL_MAP: Record<string, string> = { CARE: 'Care', DRIVE: 'Drive', EXCELLENCE: 'Excellence' }
-
-export function AchievementsList({ achievements }: Props) {
+export function AchievementsList({ achievements }: AchievementsListProps) {
   const [category, setCategory] = useState<AchievementCategory | 'ALL'>('ALL')
   const [initiativeId, setInitiativeId] = useState('')
   const [companyValue, setCompanyValue] = useState('')
@@ -63,16 +53,16 @@ export function AchievementsList({ achievements }: Props) {
   const initiatives = Array.from(
     new Map(
       achievements
-        .filter((a) => a.initiativeId && a.initiativeTitle)
-        .map((a) => [a.initiativeId!, { id: a.initiativeId!, title: a.initiativeTitle! }])
+        .filter((achievement) => achievement.initiativeId && achievement.initiativeTitle)
+        .map((achievement) => [achievement.initiativeId!, { id: achievement.initiativeId!, title: achievement.initiativeTitle! }])
     ).values()
   )
 
   const filtered = achievements
-    .filter((a) => category === 'ALL' || a.category === category)
-    .filter((a) => !initiativeId || a.initiativeId === initiativeId)
-    .filter((a) => !companyValue || (a.companyValues ?? []).includes(companyValue))
-    .filter((a) => !highlightsOnly || a.isHighlight)
+    .filter((achievement) => category === 'ALL' || achievement.category === category)
+    .filter((achievement) => !initiativeId || achievement.initiativeId === initiativeId)
+    .filter((achievement) => !companyValue || (achievement.companyValues ?? []).includes(companyValue))
+    .filter((achievement) => !highlightsOnly || achievement.isHighlight)
 
   return (
     <div className={styles.page}>
@@ -89,14 +79,14 @@ export function AchievementsList({ achievements }: Props) {
         <div className={styles.main}>
           <div className={styles.filters}>
             <div className={styles.chips}>
-              {CATEGORIES.map((c) => (
+              {CATEGORIES.map((categoryOption) => (
                 <button
-                  key={c.value}
+                  key={categoryOption.value}
                   type="button"
-                  className={`${styles.chip} ${category === c.value ? styles.chipActive : ''}`}
-                  onClick={() => setCategory(c.value)}
+                  className={`${styles.chip} ${category === categoryOption.value ? styles.chipActive : ''}`}
+                  onClick={() => setCategory(categoryOption.value)}
                 >
-                  {c.label}
+                  {categoryOption.label}
                 </button>
               ))}
             </div>
@@ -104,25 +94,25 @@ export function AchievementsList({ achievements }: Props) {
               <select
                 className={styles.initiativeSelect}
                 value={initiativeId}
-                onChange={(e) => setInitiativeId(e.target.value)}
+                onChange={(event) => setInitiativeId(event.target.value)}
               >
                 <option value="">All initiatives</option>
-                {initiatives.map((i) => (
-                  <option key={i.id} value={i.id}>{i.title}</option>
+                {initiatives.map((initiative) => (
+                  <option key={initiative.id} value={initiative.id}>{initiative.title}</option>
                 ))}
               </select>
             )}
           </div>
 
           <div className={styles.subFilters}>
-            {COMPANY_VALUES.map((v) => (
+            {COMPANY_VALUES.map((companyValueOption) => (
               <button
-                key={v.value}
+                key={companyValueOption.value}
                 type="button"
-                className={`${styles.chip} ${companyValue === v.value ? styles.chipActive : ''}`}
-                onClick={() => setCompanyValue(v.value)}
+                className={`${styles.chip} ${companyValue === companyValueOption.value ? styles.chipActive : ''}`}
+                onClick={() => setCompanyValue(companyValueOption.value)}
               >
-                {v.label}
+                {companyValueOption.label}
               </button>
             ))}
             <button
@@ -139,28 +129,19 @@ export function AchievementsList({ achievements }: Props) {
           )}
 
           <div className={styles.list}>
-            {filtered.map((a) => (
-              <Link key={a.id} href={`/weeks/${a.weekId}#achievement-${a.id}`} className={styles.row}>
-                <div className={styles.rowMain}>
-                  <div className={styles.rowHeader}>
-                    {a.isHighlight && <span className={styles.rowStar}>★</span>}
-                    <Badge type="category" value={a.category as AchievementCategory} />
-                    <span className={styles.rowTitle}>{a.title}</span>
-                    {(a.companyValues ?? []).map((v) => (
-                      <span key={v} className={styles.rowValueTag}>{VALUE_LABEL_MAP[v] ?? v}</span>
-                    ))}
-                  </div>
-                  {a.detail && (
-                    <MarkdownContent content={a.detail} className={styles.rowDetail} />
-                  )}
-                </div>
-                <div className={styles.rowMeta}>
-                  {a.initiativeTitle && (
-                    <span className={styles.initiativeTag}>◎ {a.initiativeTitle}</span>
-                  )}
-                  <span className={styles.weekTag}>{formatWeekRange(new Date(a.weekStart))}</span>
-                </div>
-              </Link>
+            {filtered.map((achievement) => (
+              <AchievementRow
+                key={achievement.id}
+                id={achievement.id}
+                weekId={achievement.weekId}
+                title={achievement.title}
+                detail={achievement.detail}
+                category={achievement.category}
+                isHighlight={achievement.isHighlight}
+                companyValues={achievement.companyValues}
+                weekStart={achievement.weekStart}
+                initiativeTitle={achievement.initiativeTitle}
+              />
             ))}
           </div>
         </div>

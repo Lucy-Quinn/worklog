@@ -31,7 +31,14 @@ export function WeekHeader({
 
   const totalItems = prCount + ticketCount + achievementCount + noteCount
 
-  function handleDelete() {
+  const itemSummaryParts = [
+    prCount > 0 && `${prCount} PR${prCount !== 1 ? 's' : ''}`,
+    ticketCount > 0 && `${ticketCount} ticket${ticketCount !== 1 ? 's' : ''}`,
+    achievementCount > 0 && `${achievementCount} achievement${achievementCount !== 1 ? 's' : ''}`,
+    noteCount > 0 && `${noteCount} note${noteCount !== 1 ? 's' : ''}`,
+  ].filter(Boolean).join(', ')
+
+  const handleDelete = () => {
     startTransition(async () => {
       await deleteWeek(weekId)
       router.push('/')
@@ -76,14 +83,7 @@ export function WeekHeader({
               <strong>Delete this week?</strong>
               <span className={styles.confirmDetail}>
                 This will permanently remove the week and all its data
-                {totalItems > 0 && (
-                  <> — {[
-                    prCount > 0 && `${prCount} PR${prCount !== 1 ? 's' : ''}`,
-                    ticketCount > 0 && `${ticketCount} ticket${ticketCount !== 1 ? 's' : ''}`,
-                    achievementCount > 0 && `${achievementCount} achievement${achievementCount !== 1 ? 's' : ''}`,
-                    noteCount > 0 && `${noteCount} note${noteCount !== 1 ? 's' : ''}`,
-                  ].filter(Boolean).join(', ')}</>
-                )}
+                {totalItems > 0 && <> — {itemSummaryParts}</>}
                 . This cannot be undone.
               </span>
             </div>

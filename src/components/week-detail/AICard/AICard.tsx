@@ -22,7 +22,7 @@ export function AICard({ weekId, conciseSummary, reviewSummary }: AICardProps) {
   const hasContent = conciseSummary || reviewSummary
   const activeContent = activeTab === 'concise' ? conciseSummary : reviewSummary
 
-  function handleGenerate() {
+  const handleGenerate = () => {
     setError('')
     startTransition(async () => {
       const result = await generateAISummary(weekId)
@@ -30,7 +30,7 @@ export function AICard({ weekId, conciseSummary, reviewSummary }: AICardProps) {
     })
   }
 
-  function handleCopy() {
+  const handleCopy = () => {
     const text = activeContent
     if (!text) return
     navigator.clipboard.writeText(text).then(() => {

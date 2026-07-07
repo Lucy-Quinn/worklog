@@ -9,6 +9,7 @@ import { MarkdownContent } from '@/components/ui/MarkdownContent'
 import { AchievementForm } from '@/components/forms/AchievementForm'
 import { useSectionState } from '@/hooks/useSectionState'
 import { deleteAchievement } from '@/app/actions/achievements'
+import { VALUE_LABEL_MAP } from '@/lib/constants'
 import type { Achievement, AchievementCategory, Initiative } from '@/types'
 import styles from '../sections.module.scss'
 
@@ -22,7 +23,7 @@ export function AchievementSection({ weekId, items, initiatives }: AchievementSe
   const { editing, openAdd, openEdit, close } = useSectionState()
   const [isDeleting, startDelete] = useTransition()
 
-  function handleDelete(id: string, title: string) {
+  const handleDelete = (id: string, title: string) => {
     if (!confirm(`Delete "${title}"?`)) return
     startDelete(async () => {
       await deleteAchievement(id, weekId)
@@ -57,7 +58,7 @@ export function AchievementSection({ weekId, items, initiatives }: AchievementSe
           <AchievementItem
             key={achievement.id}
             achievement={achievement}
-            initiative={initiatives.find((i) => i.id === achievement.initiativeId)}
+            initiative={initiatives.find((initiative) => initiative.id === achievement.initiativeId)}
             onEdit={() => openEdit(achievement.id)}
             isPending={isDeleting}
           />
@@ -78,7 +79,7 @@ type AchievementItemProps = {
   isPending: boolean
 }
 
-function AchievementItem({ achievement, initiative, onEdit, isPending }: AchievementItemProps) {
+const AchievementItem = ({ achievement, initiative, onEdit, isPending }: AchievementItemProps) => {
   return (
     <div
       id={`achievement-${achievement.id}`}
@@ -86,24 +87,22 @@ function AchievementItem({ achievement, initiative, onEdit, isPending }: Achieve
       onClick={onEdit}
       role="button"
       tabIndex={0}
-      onKeyDown={(e) => { if (e.key === 'Enter') onEdit() }}
+      onKeyDown={(event) => { if (event.key === 'Enter') onEdit() }}
     >
       <div className={styles.itemMain}>
         <div className={styles.itemHeader}>
           {achievement.isHighlight && <span className={styles.highlightStar}>★</span>}
           <span className={styles.itemTitle}>{achievement.title}</span>
           <Badge type="category" value={achievement.category as AchievementCategory} />
-          {(achievement.companyValues ?? []).map((v) => (
-            <span key={v} className={styles.valueTag}>
-              {v === 'CARE' ? 'Care' : v === 'DRIVE' ? 'Drive' : v === 'EXCELLENCE' ? 'Excellence' : v}
-            </span>
+          {(achievement.companyValues ?? []).map((companyValue) => (
+            <span key={companyValue} className={styles.valueTag}>{VALUE_LABEL_MAP[companyValue] ?? companyValue}</span>
           ))}
           {initiative && (
             <Link
               href={`/initiatives/${initiative.id}`}
               className={styles.initiativeLink}
               title={initiative.title}
-              onClick={(e) => e.stopPropagation()}
+              onClick={(event) => event.stopPropagation()}
             >
               ◎ {initiative.title}
             </Link>

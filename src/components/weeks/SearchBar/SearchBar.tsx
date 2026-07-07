@@ -15,8 +15,8 @@ export function SearchBar() {
     setValue(searchParams.get('q') ?? '')
   }, [searchParams])
 
-  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const next = e.target.value
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const next = event.target.value
     setValue(next)
 
     if (timerRef.current) clearTimeout(timerRef.current)
@@ -27,7 +27,7 @@ export function SearchBar() {
     }, 300)
   }
 
-  function handleClear() {
+  const handleClear = () => {
     setValue('')
     if (timerRef.current) clearTimeout(timerRef.current)
     router.push('/')

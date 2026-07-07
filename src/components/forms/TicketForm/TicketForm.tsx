@@ -23,8 +23,8 @@ export function TicketForm({ weekId, initial, onSuccess, onCancel, onDelete }: T
   const [error, setError] = useState('')
   const [isPending, startTransition] = useTransition()
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault()
     if (!ticketKey.trim() || !title.trim() || !url.trim()) return
 
     setError('')
@@ -63,7 +63,7 @@ export function TicketForm({ weekId, initial, onSuccess, onCancel, onDelete }: T
             id="ticket-key"
             className={styles.input}
             value={ticketKey}
-            onChange={(e) => setTicketKey(e.target.value)}
+            onChange={(event) => setTicketKey(event.target.value)}
             placeholder="AUTH-142"
             required
             autoFocus
@@ -75,7 +75,7 @@ export function TicketForm({ weekId, initial, onSuccess, onCancel, onDelete }: T
             id="ticket-title"
             className={styles.input}
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(event) => setTitle(event.target.value)}
             placeholder="Brief description of the ticket"
             required
           />
@@ -89,11 +89,11 @@ export function TicketForm({ weekId, initial, onSuccess, onCancel, onDelete }: T
           className={styles.input}
           type="url"
           value={url}
-          onChange={(e) => {
-            const v = e.target.value
-            setUrl(v)
+          onChange={(event) => {
+            const urlValue = event.target.value
+            setUrl(urlValue)
             if (!ticketKey.trim()) {
-              const match = v.match(/\/browse\/([A-Z][A-Z0-9]+-\d+)/i)
+              const match = urlValue.match(/\/browse\/([A-Z][A-Z0-9]+-\d+)/i)
               if (match?.[1]) setTicketKey(match[1].toUpperCase())
             }
           }}

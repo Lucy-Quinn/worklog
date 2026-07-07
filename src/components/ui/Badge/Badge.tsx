@@ -1,3 +1,4 @@
+import { CATEGORY_LABELS } from '@/lib/constants'
 import type { PRStatus, AchievementCategory } from '@/types'
 import styles from './Badge.module.scss'
 
@@ -22,18 +23,9 @@ type BadgeProps = PRStatusBadgeProps | CategoryBadgeProps | GenericBadgeProps
 const PR_STATUS_LABELS: Record<PRStatus, string> = {
   OPENED: 'Opened',
   MERGED: 'Merged',
-  REVIEWED: 'Reviewed',
+  REVIEWED: 'In review',
 }
 
-const CATEGORY_LABELS: Record<AchievementCategory, string> = {
-  IMPACT: 'Impact',
-  COLLABORATION: 'Collaboration',
-  INITIATIVE: 'Growth',
-  DELIVERY: 'Delivery',
-  QUALITY: 'Quality',
-  RECOGNITION: 'Recognition',
-  LEADERSHIP: 'Leadership',
-}
 
 export function Badge(props: BadgeProps) {
   if (props.type === 'pr-status') {

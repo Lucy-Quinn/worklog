@@ -48,7 +48,7 @@ export function WeekCard({ week }: WeekCardProps) {
   )
 }
 
-function CountPill({ count, label, plural }: { count: number; label: string; plural?: string }) {
+const CountPill = ({ count, label, plural }: { count: number; label: string; plural?: string }) => {
   if (count === 0) return null
   const text = `${count} ${count !== 1 ? (plural ?? `${label}s`) : label}`
   return <span className={styles.countPill}>{text}</span>

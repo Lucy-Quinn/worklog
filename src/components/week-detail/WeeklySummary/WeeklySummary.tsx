@@ -32,9 +32,9 @@ export function WeeklySummary({ weekId, initialSummary, createdAt, updatedAt }: 
 
   const saveState = useAutosave(value, save)
 
-  function handleBlur(e: React.FocusEvent<HTMLDivElement>) {
+  const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
     // Only exit editing if focus has left the entire wrapper (e.g. not just toolbar → textarea)
-    if (!wrapperRef.current?.contains(e.relatedTarget as Node)) {
+    if (!wrapperRef.current?.contains(event.relatedTarget as Node)) {
       setIsEditing(false)
     }
   }
@@ -81,7 +81,7 @@ export function WeeklySummary({ weekId, initialSummary, createdAt, updatedAt }: 
           onClick={() => setIsEditing(true)}
           role="button"
           tabIndex={0}
-          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setIsEditing(true) }}
+          onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') setIsEditing(true) }}
           aria-label="Click to edit weekly summary"
         >
           {value.trim() ? (

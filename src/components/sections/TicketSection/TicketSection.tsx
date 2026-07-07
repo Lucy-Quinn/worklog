@@ -20,7 +20,7 @@ export function TicketSection({ weekId, items, pullRequests }: TicketSectionProp
   const { editing, openAdd, openEdit, close } = useSectionState()
   const [isDeleting, startDelete] = useTransition()
 
-  function handleDelete(id: string, ticketKey: string) {
+  const handleDelete = (id: string, ticketKey: string) => {
     if (!confirm(`Delete ticket "${ticketKey}"?`)) return
     startDelete(async () => {
       await deleteTicket(id, weekId)
@@ -41,7 +41,7 @@ export function TicketSection({ weekId, items, pullRequests }: TicketSectionProp
       )}
 
       {items.map((ticket) => {
-        const linkedPRs = pullRequests.filter((pr) => pr.ticketId === ticket.id)
+        const linkedPRs = pullRequests.filter((pullRequest) => pullRequest.ticketId === ticket.id)
         return editing.type === 'edit' && editing.id === ticket.id ? (
           <TicketForm
             key={ticket.id}
@@ -76,14 +76,14 @@ type TicketItemProps = {
   isPending: boolean
 }
 
-function TicketItem({ ticket, linkedPRs, onEdit, isPending }: TicketItemProps) {
+const TicketItem = ({ ticket, linkedPRs, onEdit, isPending }: TicketItemProps) => {
   return (
     <div
       className={`${styles.item} ${styles.clickableItem} ${isPending ? styles.itemPending : ''}`}
       onClick={onEdit}
       role="button"
       tabIndex={0}
-      onKeyDown={(e) => { if (e.key === 'Enter') onEdit() }}
+      onKeyDown={(event) => { if (event.key === 'Enter') onEdit() }}
     >
       <div className={styles.itemMain}>
         <div className={styles.itemHeader}>
@@ -92,13 +92,13 @@ function TicketItem({ ticket, linkedPRs, onEdit, isPending }: TicketItemProps) {
             target="_blank"
             rel="noopener noreferrer"
             className={styles.ticketKey}
-            onClick={(e) => e.stopPropagation()}
+            onClick={(event) => event.stopPropagation()}
           >
             {ticket.ticketKey}
           </a>
           <span className={styles.itemTitle}>{ticket.title}</span>
           {linkedPRs.length > 0 && (
-            <span className={styles.prCount} title={linkedPRs.map((pr) => pr.title).join('\n')}>
+            <span className={styles.prCount} title={linkedPRs.map((linkedPR) => linkedPR.title).join('\n')}>
               {linkedPRs.length} PR{linkedPRs.length !== 1 ? 's' : ''}
             </span>
           )}

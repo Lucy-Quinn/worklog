@@ -15,17 +15,17 @@ export default async function AchievementsPage() {
     },
   })
 
-  const serialized = achievements.map((a) => ({
-    id: a.id,
-    title: a.title,
-    detail: a.detail,
-    category: a.category,
-    weekId: a.week.id,
-    weekStart: a.week.weekStart.toISOString(),
-    initiativeId: a.initiativeId,
-    initiativeTitle: a.initiative?.title ?? null,
-    isHighlight: a.isHighlight ?? false,
-    companyValues: a.companyValues ?? [],
+  const serialized = achievements.map((achievement) => ({
+    id: achievement.id,
+    title: achievement.title,
+    detail: achievement.detail,
+    category: achievement.category,
+    weekId: achievement.week.id,
+    weekStart: achievement.week.weekStart.toISOString(),
+    initiativeId: achievement.initiativeId,
+    initiativeTitle: achievement.initiative?.title ?? null,
+    isHighlight: achievement.isHighlight ?? false,
+    companyValues: achievement.companyValues ?? [],
   }))
 
   return <AchievementsList achievements={serialized} />

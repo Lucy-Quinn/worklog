@@ -15,14 +15,14 @@ export default async function InitiativesPage() {
     },
   })
 
-  const serialized = initiatives.map((i) => ({
-    id: i.id,
-    title: i.title,
-    description: i.description,
-    status: i.status,
-    startedAt: i.startedAt.toISOString(),
-    completedAt: i.completedAt?.toISOString() ?? null,
-    achievementCount: i._count.achievements,
+  const serialized = initiatives.map((initiative) => ({
+    id: initiative.id,
+    title: initiative.title,
+    description: initiative.description,
+    status: initiative.status,
+    startedAt: initiative.startedAt.toISOString(),
+    completedAt: initiative.completedAt?.toISOString() ?? null,
+    achievementCount: initiative._count.achievements,
   }))
 
   return <InitiativesList initiatives={serialized} />

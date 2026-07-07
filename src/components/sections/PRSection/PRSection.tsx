@@ -21,7 +21,7 @@ export function PRSection({ weekId, items, tickets }: PRSectionProps) {
   const { editing, openAdd, openEdit, close } = useSectionState()
   const [isDeleting, startDelete] = useTransition()
 
-  function handleDelete(id: string, title: string) {
+  const handleDelete = (id: string, title: string) => {
     if (!confirm(`Delete "${title}"?`)) return
     startDelete(async () => {
       await deletePullRequest(id, weekId)
@@ -77,8 +77,8 @@ type PRItemProps = {
   isPending: boolean
 }
 
-function PRItem({ pr, tickets, onEdit, isPending }: PRItemProps) {
-  const linkedTicket = pr.ticketId ? tickets.find((t) => t.id === pr.ticketId) : undefined
+const PRItem = ({ pr, tickets, onEdit, isPending }: PRItemProps) => {
+  const linkedTicket = pr.ticketId ? tickets.find((ticket) => ticket.id === pr.ticketId) : undefined
 
   return (
     <div
@@ -86,7 +86,7 @@ function PRItem({ pr, tickets, onEdit, isPending }: PRItemProps) {
       onClick={onEdit}
       role="button"
       tabIndex={0}
-      onKeyDown={(e) => { if (e.key === 'Enter') onEdit() }}
+      onKeyDown={(event) => { if (event.key === 'Enter') onEdit() }}
     >
       <div className={styles.itemMain}>
         <div className={styles.itemHeader}>
@@ -96,7 +96,7 @@ function PRItem({ pr, tickets, onEdit, isPending }: PRItemProps) {
               target="_blank"
               rel="noopener noreferrer"
               className={styles.itemTitle}
-              onClick={(e) => e.stopPropagation()}
+              onClick={(event) => event.stopPropagation()}
             >
               {pr.title}
             </a>
@@ -111,7 +111,7 @@ function PRItem({ pr, tickets, onEdit, isPending }: PRItemProps) {
               rel="noopener noreferrer"
               className={styles.ticketLink}
               title={linkedTicket.title}
-              onClick={(e) => e.stopPropagation()}
+              onClick={(event) => event.stopPropagation()}
             >
               → {linkedTicket.ticketKey}
             </a>

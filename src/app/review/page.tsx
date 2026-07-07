@@ -1,35 +1,16 @@
 'use client'
 
 import { useEffect, useState, useTransition } from 'react'
-import Link from 'next/link'
-import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
-import { MarkdownContent } from '@/components/ui/MarkdownContent'
+import { AchievementRow } from '@/components/ui/AchievementRow'
 import { getAchievementsForReview } from '@/app/actions/achievements'
-import { getWeekStart, formatWeekRange } from '@/lib/utils'
+import { getWeekStart } from '@/lib/utils'
+import { CATEGORY_LABELS, COMPANY_VALUES } from '@/lib/constants'
 import type { AchievementWithWeek, AchievementCategory } from '@/types'
 import styles from './page.module.scss'
 
 const CATEGORY_ORDER: AchievementCategory[] = ['IMPACT', 'DELIVERY', 'QUALITY', 'COLLABORATION', 'INITIATIVE', 'LEADERSHIP', 'RECOGNITION']
-const CATEGORY_LABELS: Record<AchievementCategory, string> = {
-  IMPACT: 'Impact',
-  DELIVERY: 'Delivery',
-  QUALITY: 'Quality',
-  COLLABORATION: 'Collaboration',
-  INITIATIVE: 'Growth',
-  LEADERSHIP: 'Leadership',
-  RECOGNITION: 'Recognition',
-}
-
-const COMPANY_VALUES = [
-  { value: '', label: 'All values' },
-  { value: 'CARE', label: 'Care' },
-  { value: 'DRIVE', label: 'Drive' },
-  { value: 'EXCELLENCE', label: 'Excellence' },
-]
-
-const VALUE_LABELS: Record<string, string> = { CARE: 'Care', DRIVE: 'Drive', EXCELLENCE: 'Excellence' }
 
 function toDateInputValue(date: Date): string {
   return date.toISOString().slice(0, 10)
@@ -52,7 +33,7 @@ export default function ReviewPage() {
   // Collapsible group state — set of collapsed group keys
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
 
-  function toggleCollapse(key: string) {
+  const toggleCollapse = (key: string) => {
     setCollapsed(prev => {
       const next = new Set(prev)
       if (next.has(key)) next.delete(key)
@@ -61,7 +42,7 @@ export default function ReviewPage() {
     })
   }
 
-  function loadData(from: string, to: string) {
+  const loadData = (from: string, to: string) => {
     startTransition(async () => {
       const data = await getAchievementsForReview(new Date(from), new Date(to))
       setAchievements(data)
@@ -72,34 +53,33 @@ export default function ReviewPage() {
     loadData(fromValue, toValue)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  function handleApply() {
+  const handleApply = () => {
     loadData(fromValue, toValue)
   }
 
-  // Apply filters
-  function matchesFilters(a: AchievementWithWeek) {
-    if (highlightsOnly && !a.isHighlight) return false
-    if (companyValue && !a.companyValues?.includes(companyValue)) return false
+  const matchesFilters = (achievement: AchievementWithWeek) => {
+    if (highlightsOnly && !achievement.isHighlight) return false
+    if (companyValue && !achievement.companyValues?.includes(companyValue)) return false
     return true
   }
 
   const filtered = achievements.filter(matchesFilters)
-  const withInitiative = filtered.filter((a) => a.initiative !== null)
-  const standalone = filtered.filter((a) => a.initiative === null)
+  const withInitiative = filtered.filter((achievement) => achievement.initiative !== null)
+  const standalone = filtered.filter((achievement) => achievement.initiative === null)
 
   // Group by initiative
   const initiativeMap = new Map<string, { id: string; title: string; items: AchievementWithWeek[] }>()
-  for (const a of withInitiative) {
-    const key = a.initiative!.id
-    if (!initiativeMap.has(key)) initiativeMap.set(key, { id: key, title: a.initiative!.title, items: [] })
-    initiativeMap.get(key)!.items.push(a)
+  for (const achievement of withInitiative) {
+    const key = achievement.initiative!.id
+    if (!initiativeMap.has(key)) initiativeMap.set(key, { id: key, title: achievement.initiative!.title, items: [] })
+    initiativeMap.get(key)!.items.push(achievement)
   }
   const initiativeGroups = [...initiativeMap.values()]
 
   // Group standalone by category
   const categoryMap = new Map<string, AchievementWithWeek[]>()
-  for (const a of standalone) {
-    categoryMap.set(a.category, [...(categoryMap.get(a.category) ?? []), a])
+  for (const achievement of standalone) {
+    categoryMap.set(achievement.category, [...(categoryMap.get(achievement.category) ?? []), achievement])
   }
   const categoryGroups = CATEGORY_ORDER
     .filter((cat) => categoryMap.has(cat))
@@ -107,12 +87,12 @@ export default function ReviewPage() {
 
   // AI summaries
   const reviewSummaries = achievements
-    .map((a) => a.week.aiReviewSummary)
-    .filter((s): s is string => s !== null && s.trim().length > 0)
+    .map((achievement) => achievement.week.aiReviewSummary)
+    .filter((summary): summary is string => summary !== null && summary.trim().length > 0)
   const uniqueSummaries = [...new Set(reviewSummaries)]
   const combinedReview = uniqueSummaries.join('\n\n')
 
-  function handleCopy() {
+  const handleCopy = () => {
     if (!combinedReview) return
     navigator.clipboard.writeText(combinedReview).then(() => {
       setCopied(true)
@@ -139,7 +119,7 @@ export default function ReviewPage() {
             type="date"
             className={styles.dateInput}
             value={fromValue}
-            onChange={(e) => setFromValue(e.target.value)}
+            onChange={(event) => setFromValue(event.target.value)}
           />
         </div>
         <div className={styles.filterGroup}>
@@ -149,7 +129,7 @@ export default function ReviewPage() {
             type="date"
             className={styles.dateInput}
             value={toValue}
-            onChange={(e) => setToValue(e.target.value)}
+            onChange={(event) => setToValue(event.target.value)}
           />
         </div>
         <Button onClick={handleApply} disabled={isPending}>
@@ -176,14 +156,14 @@ export default function ReviewPage() {
                 ★ Highlights only
               </button>
               <div className={styles.valueChips}>
-                {COMPANY_VALUES.map((v) => (
+                {COMPANY_VALUES.map((companyValueOption) => (
                   <button
-                    key={v.value}
+                    key={companyValueOption.value}
                     type="button"
-                    className={`${styles.controlChip} ${companyValue === v.value ? styles.controlChipActive : ''}`}
-                    onClick={() => setCompanyValue(v.value)}
+                    className={`${styles.controlChip} ${companyValue === companyValueOption.value ? styles.controlChipActive : ''}`}
+                    onClick={() => setCompanyValue(companyValueOption.value)}
                   >
-                    {v.label}
+                    {companyValueOption.label}
                   </button>
                 ))}
               </div>
@@ -210,14 +190,27 @@ export default function ReviewPage() {
                     onClick={() => toggleCollapse(`initiative-${id}`)}
                     role="button"
                     tabIndex={0}
-                    onKeyDown={(e) => { if (e.key === 'Enter') toggleCollapse(`initiative-${id}`) }}
+                    onKeyDown={(event) => { if (event.key === 'Enter') toggleCollapse(`initiative-${id}`) }}
                   >
                     <div className={styles.groupTitle}>{title}</div>
                     <span className={`${styles.chevron} ${collapsed.has(`initiative-${id}`) ? styles.chevronCollapsed : ''}`}>▾</span>
                   </div>
                   {!collapsed.has(`initiative-${id}`) && (
                     <div className={styles.achievementList}>
-                      {items.map((a) => <AchievementRow key={a.id} achievement={a} />)}
+                      {items.map((achievement) => (
+                      <AchievementRow
+                        key={achievement.id}
+                        id={achievement.id}
+                        weekId={achievement.week.id}
+                        title={achievement.title}
+                        detail={achievement.detail}
+                        category={achievement.category}
+                        isHighlight={achievement.isHighlight}
+                        companyValues={achievement.companyValues}
+                        weekStart={achievement.week.weekStart}
+                        initiativeTitle={achievement.initiative?.title}
+                      />
+                    ))}
                     </div>
                   )}
                 </div>
@@ -235,14 +228,27 @@ export default function ReviewPage() {
                     onClick={() => toggleCollapse(`cat-${category}`)}
                     role="button"
                     tabIndex={0}
-                    onKeyDown={(e) => { if (e.key === 'Enter') toggleCollapse(`cat-${category}`) }}
+                    onKeyDown={(event) => { if (event.key === 'Enter') toggleCollapse(`cat-${category}`) }}
                   >
                     <div className={styles.groupTitle}>{CATEGORY_LABELS[category]}</div>
                     <span className={`${styles.chevron} ${collapsed.has(`cat-${category}`) ? styles.chevronCollapsed : ''}`}>▾</span>
                   </div>
                   {!collapsed.has(`cat-${category}`) && (
                     <div className={styles.achievementList}>
-                      {items.map((a) => <AchievementRow key={a.id} achievement={a} />)}
+                      {items.map((achievement) => (
+                      <AchievementRow
+                        key={achievement.id}
+                        id={achievement.id}
+                        weekId={achievement.week.id}
+                        title={achievement.title}
+                        detail={achievement.detail}
+                        category={achievement.category}
+                        isHighlight={achievement.isHighlight}
+                        companyValues={achievement.companyValues}
+                        weekStart={achievement.week.weekStart}
+                        initiativeTitle={achievement.initiative?.title}
+                      />
+                    ))}
                     </div>
                   )}
                 </div>
@@ -270,8 +276,8 @@ export default function ReviewPage() {
 
           {combinedReview && (
             <div className={styles.summaryContent}>
-              {uniqueSummaries.map((summary, i) => (
-                <p key={i} className={styles.summaryParagraph}>{summary}</p>
+              {uniqueSummaries.map((summary) => (
+                <p key={summary} className={styles.summaryParagraph}>{summary}</p>
               ))}
             </div>
           )}
@@ -281,27 +287,3 @@ export default function ReviewPage() {
   )
 }
 
-type AchievementRowProps = { achievement: AchievementWithWeek }
-
-const VALUE_LABEL_MAP: Record<string, string> = { CARE: 'Care', DRIVE: 'Drive', EXCELLENCE: 'Excellence' }
-
-function AchievementRow({ achievement }: AchievementRowProps) {
-  return (
-    <Link href={`/weeks/${achievement.week.id}#achievement-${achievement.id}`} className={styles.achievementRow}>
-      {achievement.isHighlight && <span className={styles.rowStar}>★</span>}
-      <Badge type="category" value={achievement.category as AchievementCategory} />
-      <div className={styles.achievementContent}>
-        <div className={styles.achievementMeta}>
-          <span className={styles.achievementTitle}>{achievement.title}</span>
-          {(achievement.companyValues ?? []).map((v) => (
-            <span key={v} className={styles.valueTag}>{VALUE_LABEL_MAP[v] ?? v}</span>
-          ))}
-          <span className={styles.weekTag}>{formatWeekRange(achievement.week.weekStart)}</span>
-        </div>
-        {achievement.detail && (
-          <MarkdownContent content={achievement.detail} className={styles.achievementDetail} />
-        )}
-      </div>
-    </Link>
-  )
-}

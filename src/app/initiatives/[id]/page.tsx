@@ -9,9 +9,9 @@ type Props = { params: Promise<{ id: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
-  const init = await prisma.initiative.findUnique({ where: { id }, select: { title: true } })
-  if (!init) return { title: 'Initiative not found' }
-  return { title: init.title }
+  const found = await prisma.initiative.findUnique({ where: { id }, select: { title: true } })
+  if (!found) return { title: 'Initiative not found' }
+  return { title: found.title }
 }
 
 export default async function InitiativePage({ params }: Props) {
@@ -31,15 +31,15 @@ export default async function InitiativePage({ params }: Props) {
 
   // Group achievements by week
   const byWeek = new Map<string, { weekId: string; weekStart: Date; items: typeof initiative.achievements }>()
-  for (const a of initiative.achievements) {
-    const key = a.week.weekStart.toISOString()
+  for (const achievement of initiative.achievements) {
+    const key = achievement.week.weekStart.toISOString()
     if (!byWeek.has(key)) {
-      byWeek.set(key, { weekId: a.week.id, weekStart: a.week.weekStart, items: [] })
+      byWeek.set(key, { weekId: achievement.week.id, weekStart: achievement.week.weekStart, items: [] })
     }
-    byWeek.get(key)!.items.push(a)
+    byWeek.get(key)!.items.push(achievement)
   }
   const groupedWeeks = Array.from(byWeek.values()).sort(
-    (a, b) => b.weekStart.getTime() - a.weekStart.getTime(),
+    (groupA, groupB) => groupB.weekStart.getTime() - groupA.weekStart.getTime(),
   )
 
   return (
@@ -53,14 +53,14 @@ export default async function InitiativePage({ params }: Props) {
         startedAt: initiative.startedAt.toISOString(),
         completedAt: initiative.completedAt?.toISOString() ?? null,
       }}
-      weekGroups={groupedWeeks.map((g) => ({
-        weekId: g.weekId,
-        weekStart: g.weekStart.toISOString(),
-        achievements: g.items.map((a) => ({
-          id: a.id,
-          title: a.title,
-          detail: a.detail,
-          category: a.category,
+      weekGroups={groupedWeeks.map((weekGroup) => ({
+        weekId: weekGroup.weekId,
+        weekStart: weekGroup.weekStart.toISOString(),
+        achievements: weekGroup.items.map((achievement) => ({
+          id: achievement.id,
+          title: achievement.title,
+          detail: achievement.detail,
+          category: achievement.category,
         })),
       }))}
     />
