@@ -34,8 +34,9 @@ model PullRequest {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  week   Week    @relation(fields: [weekId], references: [id], onDelete: Cascade)
-  ticket Ticket? @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  week         Week          @relation(fields: [weekId], references: [id], onDelete: Cascade)
+  ticket       Ticket?       @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  achievements Achievement[]
 }
 
 model Ticket {
@@ -59,13 +60,16 @@ model Achievement {
   category      String   @default("DELIVERY")
   weekId        String
   initiativeId  String?
+  prId          String?
+  prIds         String[] @default([])
   isHighlight   Boolean  @default(false)
   companyValues String[] @default([])
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  week       Week        @relation(fields: [weekId], references: [id], onDelete: Cascade)
-  initiative Initiative? @relation(fields: [initiativeId], references: [id], onDelete: SetNull)
+  week       Week         @relation(fields: [weekId], references: [id], onDelete: Cascade)
+  initiative Initiative?  @relation(fields: [initiativeId], references: [id], onDelete: SetNull)
+  pr         PullRequest? @relation(fields: [prId], references: [id], onDelete: SetNull)
 }
 
 model Initiative {

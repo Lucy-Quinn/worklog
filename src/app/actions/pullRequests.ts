@@ -9,10 +9,10 @@ const revalidate = (weekId: string) => {
   revalidatePath(`/weeks/${weekId}`)
 }
 
-export async function createPullRequest(
+export const createPullRequest = async (
   weekId: string,
   data: PRInput,
-): Promise<ActionResult<PullRequest>> {
+): Promise<ActionResult<PullRequest>> => {
   try {
     const pr = await prisma.pullRequest.create({ data: { ...data, weekId } })
     revalidate(weekId)
@@ -23,11 +23,11 @@ export async function createPullRequest(
   }
 }
 
-export async function updatePullRequest(
+export const updatePullRequest = async (
   id: string,
   weekId: string,
   data: Partial<PRInput>,
-): Promise<ActionResult<PullRequest>> {
+): Promise<ActionResult<PullRequest>> => {
   try {
     const pr = await prisma.pullRequest.update({ where: { id }, data })
     revalidate(weekId)
@@ -38,7 +38,7 @@ export async function updatePullRequest(
   }
 }
 
-export async function deletePullRequest(id: string, weekId: string): Promise<ActionResult> {
+export const deletePullRequest = async (id: string, weekId: string): Promise<ActionResult> => {
   try {
     await prisma.pullRequest.delete({ where: { id } })
     revalidate(weekId)

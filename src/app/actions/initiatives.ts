@@ -4,12 +4,12 @@ import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import type { ActionResult, Initiative, InitiativeInput } from '@/types'
 
-function revalidate(id?: string) {
+const revalidate = (id?: string) => {
   revalidatePath('/initiatives')
   if (id) revalidatePath(`/initiatives/${id}`)
 }
 
-export async function createInitiative(data: InitiativeInput): Promise<ActionResult<Initiative>> {
+export const createInitiative = async (data: InitiativeInput): Promise<ActionResult<Initiative>> => {
   try {
     const initiative = await prisma.initiative.create({
       data: {
@@ -31,15 +31,14 @@ export async function createInitiative(data: InitiativeInput): Promise<ActionRes
   }
 }
 
-export async function updateInitiative(
+export const updateInitiative = async (
   id: string,
   data: Partial<InitiativeInput>,
-): Promise<ActionResult<Initiative>> {
+): Promise<ActionResult<Initiative>> => {
   try {
     const existing = await prisma.initiative.findUnique({ where: { id } })
     if (!existing) return { success: false, error: 'Initiative not found.' }
 
-    // Use explicitly provided completedAt; fall back to auto-logic on status transition
     let completedAt: Date | null | undefined = data.completedAt
     if (completedAt === undefined) {
       if (data.status === 'COMPLETED' && existing.status !== 'COMPLETED') {
@@ -61,7 +60,7 @@ export async function updateInitiative(
   }
 }
 
-export async function deleteInitiative(id: string): Promise<ActionResult> {
+export const deleteInitiative = async (id: string): Promise<ActionResult> => {
   try {
     await prisma.initiative.delete({ where: { id } })
     revalidate()

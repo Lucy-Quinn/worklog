@@ -10,18 +10,19 @@ const revalidate = (weekId: string) => {
   revalidatePath('/review')
 }
 
-export async function createAchievement(
+export const createAchievement = async (
   weekId: string,
   data: AchievementInput,
-): Promise<ActionResult<Achievement>> {
+): Promise<ActionResult<Achievement>> => {
   try {
-    const { companyValues, isHighlight, ...rest } = data
+    const { companyValues, isHighlight, prIds, ...rest } = data
     const achievement = await prisma.achievement.create({
       data: {
         ...rest,
         weekId,
         isHighlight: isHighlight ?? false,
         companyValues: companyValues ?? [],
+        prIds: prIds ?? [],
       },
     })
     revalidate(weekId)
@@ -32,19 +33,20 @@ export async function createAchievement(
   }
 }
 
-export async function updateAchievement(
+export const updateAchievement = async (
   id: string,
   weekId: string,
   data: Partial<AchievementInput>,
-): Promise<ActionResult<Achievement>> {
+): Promise<ActionResult<Achievement>> => {
   try {
-    const { companyValues, isHighlight, ...rest } = data
+    const { companyValues, isHighlight, prIds, ...rest } = data
     const achievement = await prisma.achievement.update({
       where: { id },
       data: {
         ...rest,
         ...(isHighlight !== undefined && { isHighlight }),
-        ...(companyValues !== undefined && { companyValues: { set: companyValues } }),
+        ...(companyValues !== undefined && { companyValues }),
+        ...(prIds !== undefined && { prIds, prId: null }),
       },
     })
     revalidate(weekId)
@@ -55,7 +57,7 @@ export async function updateAchievement(
   }
 }
 
-export async function deleteAchievement(id: string, weekId: string): Promise<ActionResult> {
+export const deleteAchievement = async (id: string, weekId: string): Promise<ActionResult> => {
   try {
     await prisma.achievement.delete({ where: { id } })
     revalidate(weekId)
@@ -65,21 +67,23 @@ export async function deleteAchievement(id: string, weekId: string): Promise<Act
   }
 }
 
-export async function getAchievementsForReview(
+export const getAchievementsForReview = async (
   from: Date,
   to: Date,
-): Promise<AchievementWithWeek[]> {
+): Promise<AchievementWithWeek[]> => {
   const results = await prisma.achievement.findMany({
-    where: {
-      week: {
-        weekStart: { gte: from, lte: to },
-      },
-    },
+    where: { week: { weekStart: { gte: from, lte: to } } },
     include: {
       week: { select: { id: true, weekStart: true, aiReviewSummary: true } },
       initiative: { select: { id: true, title: true } },
     },
     orderBy: { week: { weekStart: 'desc' } },
   })
-  return results.map((achievement) => ({ ...achievement, companyValues: achievement.companyValues ?? [], isHighlight: achievement.isHighlight ?? false }))
+  return results.map((achievement) => ({
+    ...achievement,
+    companyValues: achievement.companyValues ?? [],
+    isHighlight: achievement.isHighlight ?? false,
+    prId: achievement.prId ?? null,
+    prIds: achievement.prIds ?? [],
+  }))
 }

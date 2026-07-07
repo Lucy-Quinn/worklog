@@ -4,12 +4,12 @@ import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import type { ActionResult, Note } from '@/types'
 
-function revalidate(weekId: string) {
+const revalidate = (weekId: string) => {
   revalidatePath('/')
   revalidatePath(`/weeks/${weekId}`)
 }
 
-export async function createNote(weekId: string, content: string): Promise<ActionResult<Note>> {
+export const createNote = async (weekId: string, content: string): Promise<ActionResult<Note>> => {
   try {
     const note = await prisma.note.create({ data: { content, weekId } })
     revalidate(weekId)
@@ -19,11 +19,11 @@ export async function createNote(weekId: string, content: string): Promise<Actio
   }
 }
 
-export async function updateNote(
+export const updateNote = async (
   id: string,
   weekId: string,
   content: string,
-): Promise<ActionResult<Note>> {
+): Promise<ActionResult<Note>> => {
   try {
     const note = await prisma.note.update({ where: { id }, data: { content } })
     revalidate(weekId)
@@ -33,7 +33,7 @@ export async function updateNote(
   }
 }
 
-export async function deleteNote(id: string, weekId: string): Promise<ActionResult> {
+export const deleteNote = async (id: string, weekId: string): Promise<ActionResult> => {
   try {
     await prisma.note.delete({ where: { id } })
     revalidate(weekId)
@@ -42,4 +42,3 @@ export async function deleteNote(id: string, weekId: string): Promise<ActionResu
     return { success: false, error: 'Failed to delete note.' }
   }
 }
-

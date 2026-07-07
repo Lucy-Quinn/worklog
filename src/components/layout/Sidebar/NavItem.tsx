@@ -36,6 +36,7 @@ export function WeekNavItem({ id, label, isCurrent }: WeekNavItemProps) {
   return (
     <Link
       href={href}
+      scroll={false}
       className={`${styles.weekNavItem} ${isActive ? styles.weekNavItemActive : ''}`}
     >
       <span className={styles.weekNavLabel}>{label}</span>

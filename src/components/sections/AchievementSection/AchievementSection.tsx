@@ -10,16 +10,17 @@ import { AchievementForm } from '@/components/forms/AchievementForm'
 import { useSectionState } from '@/hooks/useSectionState'
 import { deleteAchievement } from '@/app/actions/achievements'
 import { VALUE_LABEL_MAP } from '@/lib/constants'
-import type { Achievement, AchievementCategory, Initiative } from '@/types'
+import type { Achievement, AchievementCategory, Initiative, PullRequestWithWeek } from '@/types'
 import styles from '../sections.module.scss'
 
 type AchievementSectionProps = {
   weekId: string
   items: Achievement[]
   initiatives: Initiative[]
+  allPullRequests: PullRequestWithWeek[]
 }
 
-export function AchievementSection({ weekId, items, initiatives }: AchievementSectionProps) {
+export function AchievementSection({ weekId, items, initiatives, allPullRequests }: AchievementSectionProps) {
   const { editing, openAdd, openEdit, close } = useSectionState()
   const [isDeleting, startDelete] = useTransition()
 
@@ -49,6 +50,7 @@ export function AchievementSection({ weekId, items, initiatives }: AchievementSe
             key={achievement.id}
             weekId={weekId}
             initiatives={initiatives}
+            allPullRequests={allPullRequests}
             initial={achievement}
             onSuccess={close}
             onCancel={close}
@@ -59,6 +61,10 @@ export function AchievementSection({ weekId, items, initiatives }: AchievementSe
             key={achievement.id}
             achievement={achievement}
             initiative={initiatives.find((initiative) => initiative.id === achievement.initiativeId)}
+            linkedPrs={allPullRequests.filter((pr) => {
+              const ids = new Set([...(achievement.prIds ?? []), ...(achievement.prId ? [achievement.prId] : [])])
+              return ids.has(pr.id)
+            })}
             onEdit={() => openEdit(achievement.id)}
             isPending={isDeleting}
           />
@@ -66,7 +72,7 @@ export function AchievementSection({ weekId, items, initiatives }: AchievementSe
       )}
 
       {editing.type === 'add' && (
-        <AchievementForm weekId={weekId} initiatives={initiatives} onSuccess={close} onCancel={close} />
+        <AchievementForm weekId={weekId} initiatives={initiatives} allPullRequests={allPullRequests} onSuccess={close} onCancel={close} />
       )}
     </SectionShell>
   )
@@ -75,11 +81,12 @@ export function AchievementSection({ weekId, items, initiatives }: AchievementSe
 type AchievementItemProps = {
   achievement: Achievement
   initiative: Initiative | undefined
+  linkedPrs: PullRequestWithWeek[]
   onEdit: () => void
   isPending: boolean
 }
 
-const AchievementItem = ({ achievement, initiative, onEdit, isPending }: AchievementItemProps) => {
+const AchievementItem = ({ achievement, initiative, linkedPrs, onEdit, isPending }: AchievementItemProps) => {
   return (
     <div
       id={`achievement-${achievement.id}`}
@@ -106,6 +113,23 @@ const AchievementItem = ({ achievement, initiative, onEdit, isPending }: Achieve
             >
               ◎ {initiative.title}
             </Link>
+          )}
+          {linkedPrs.map((pr) =>
+            pr.link ? (
+              <a
+                key={pr.id}
+                href={pr.link}
+                className={styles.prLink}
+                title={pr.title}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(event) => event.stopPropagation()}
+              >
+                ⤷ {pr.title}
+              </a>
+            ) : (
+              <span key={pr.id} className={styles.prLink}>⤷ {pr.title}</span>
+            ),
           )}
         </div>
         {achievement.detail && <MarkdownContent content={achievement.detail} className={styles.itemNotes} />}

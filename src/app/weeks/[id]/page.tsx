@@ -13,6 +13,7 @@ import { TicketSection } from '@/components/sections/TicketSection'
 import { AchievementSection } from '@/components/sections/AchievementSection'
 import { NotesSection } from '@/components/sections/NotesSection'
 import { getCarryOverCandidates } from '@/app/actions/carryOver'
+import type { Achievement } from '@/types'
 import styles from './page.module.scss'
 
 type WeekPageProps = {
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: WeekPageProps): Promise<Metad
 export default async function WeekPage({ params }: WeekPageProps) {
   const { id } = await params
 
-  const [week, initiatives, carryOverCandidates] = await Promise.all([
+  const [week, initiatives, allPullRequests, carryOverCandidates] = await Promise.all([
     prisma.week.findUnique({
       where: { id },
       include: {
@@ -40,6 +41,10 @@ export default async function WeekPage({ params }: WeekPageProps) {
       },
     }),
     prisma.initiative.findMany({ orderBy: [{ status: 'asc' }, { startedAt: 'desc' }] }),
+    prisma.pullRequest.findMany({
+      include: { week: { select: { weekStart: true } } },
+      orderBy: [{ week: { weekStart: 'desc' } }, { createdAt: 'desc' }],
+    }),
     getCarryOverCandidates(id),
   ])
 
@@ -70,7 +75,7 @@ export default async function WeekPage({ params }: WeekPageProps) {
 
           <WeeklySummary weekId={week.id} initialSummary={week.summary} createdAt={week.createdAt} updatedAt={week.updatedAt} />
 
-          <AchievementSection weekId={week.id} items={week.achievements} initiatives={initiatives} />
+          <AchievementSection weekId={week.id} items={week.achievements as Achievement[]} initiatives={initiatives} allPullRequests={allPullRequests} />
 
           <PRSection weekId={week.id} items={week.pullRequests} tickets={week.tickets} />
 

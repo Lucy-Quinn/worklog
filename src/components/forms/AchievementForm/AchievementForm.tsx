@@ -1,13 +1,14 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState, useTransition, useMemo } from 'react'
 import { FormShell } from '@/components/ui/FormShell'
 import { Button } from '@/components/ui/Button'
 import { RichTextarea } from '@/components/ui/RichTextarea'
 import { createAchievement, updateAchievement } from '@/app/actions/achievements'
 import { createInitiative } from '@/app/actions/initiatives'
 import { COMPANY_VALUES } from '@/lib/constants'
-import type { Achievement, AchievementCategory, Initiative } from '@/types'
+import { formatWeekLabel } from '@/lib/utils'
+import type { Achievement, AchievementCategory, Initiative, PullRequestWithWeek } from '@/types'
 import styles from '../forms.module.scss'
 
 const FORM_COMPANY_VALUES = COMPANY_VALUES.filter((option) => option.value !== '')
@@ -15,6 +16,7 @@ const FORM_COMPANY_VALUES = COMPANY_VALUES.filter((option) => option.value !== '
 type AchievementFormProps = {
   weekId: string
   initiatives: Initiative[]
+  allPullRequests: PullRequestWithWeek[]
   initial?: Achievement
   onSuccess: () => void
   onCancel: () => void
@@ -66,20 +68,58 @@ const CATEGORIES: { value: AchievementCategory; label: string; titlePlaceholder:
   },
 ]
 
-export function AchievementForm({ weekId, initiatives: initialInitiatives, initial, onSuccess, onCancel, onDelete }: AchievementFormProps) {
+export function AchievementForm({ weekId, initiatives: initialInitiatives, allPullRequests, initial, onSuccess, onCancel, onDelete }: AchievementFormProps) {
   const [title, setTitle] = useState(initial?.title ?? '')
   const [detail, setDetail] = useState(initial?.detail ?? '')
   const [category, setCategory] = useState<AchievementCategory>((initial?.category as AchievementCategory | undefined) ?? 'DELIVERY')
   const [initiativeId, setInitiativeId] = useState<string>(initial?.initiativeId ?? '')
+
+  // Merge legacy prId with prIds for backwards compat
+  const [prIds, setPrIds] = useState<string[]>(() => {
+    const ids = new Set([...(initial?.prIds ?? []), ...(initial?.prId ? [initial.prId] : [])])
+    return Array.from(ids)
+  })
+  const [prSearch, setPrSearch] = useState('')
+  const [prDropdownOpen, setPrDropdownOpen] = useState(false)
+
+  const selectedPrs = allPullRequests.filter((pr) => prIds.includes(pr.id))
+
+  // Deduplicate unselected PRs by title (most recent week wins) so carried-over
+  // copies don't appear as separate entries in the dropdown.
+  const availablePrs = useMemo(() => {
+    const unselected = allPullRequests.filter((pr) => !prIds.includes(pr.id))
+    const byTitle = new Map<string, PullRequestWithWeek>()
+    for (const pr of unselected) {
+      const key = pr.title.toLowerCase()
+      const existing = byTitle.get(key)
+      if (!existing || pr.week.weekStart > existing.week.weekStart) {
+        byTitle.set(key, pr)
+      }
+    }
+    const search = prSearch.toLowerCase()
+    return Array.from(byTitle.values()).filter((pr) => pr.title.toLowerCase().includes(search))
+  }, [allPullRequests, prIds, prSearch])
+
+  const handlePrAdd = (prId: string) => {
+    setPrIds((prev) => [...prev, prId])
+    setPrSearch('')
+    setPrDropdownOpen(false)
+  }
+
+  const handlePrRemove = (prId: string) => {
+    setPrIds((prev) => prev.filter((id) => id !== prId))
+  }
+
   const [initiatives, setInitiatives] = useState<Initiative[]>(initialInitiatives)
   const [isHighlight, setIsHighlight] = useState(initial?.isHighlight ?? false)
   const [companyValues, setCompanyValues] = useState<string[]>(initial?.companyValues ?? [])
 
   const toggleCompanyValue = (companyValue: string) => {
-    setCompanyValues((prev) => prev.includes(companyValue) ? prev.filter((existing) => existing !== companyValue) : [...prev, companyValue])
+    setCompanyValues((prev) =>
+      prev.includes(companyValue) ? prev.filter((existing) => existing !== companyValue) : [...prev, companyValue],
+    )
   }
 
-  // Inline new-initiative state
   const [isCreatingInitiative, setIsCreatingInitiative] = useState(false)
   const [newInitiativeTitle, setNewInitiativeTitle] = useState('')
   const [initiativeError, setInitiativeError] = useState('')
@@ -101,6 +141,7 @@ export function AchievementForm({ weekId, initiatives: initialInitiatives, initi
         detail: detail.trim() || undefined,
         category,
         initiativeId: initiativeId || null,
+        prIds,
         isHighlight,
         companyValues,
       }
@@ -117,10 +158,7 @@ export function AchievementForm({ weekId, initiatives: initialInitiatives, initi
     if (!newInitiativeTitle.trim()) return
     setInitiativeError('')
     startCreateInitiative(async () => {
-      const result = await createInitiative({
-        title: newInitiativeTitle.trim(),
-        status: 'ACTIVE',
-      })
+      const result = await createInitiative({ title: newInitiativeTitle.trim(), status: 'ACTIVE' })
       if (result.success) {
         setInitiatives([...initiatives, result.data])
         setInitiativeId(result.data.id)
@@ -174,11 +212,7 @@ export function AchievementForm({ weekId, initiatives: initialInitiatives, initi
         <div className={styles.labelRow}>
           <label className={styles.label} htmlFor="ach-initiative">Initiative (optional)</label>
           {!isCreatingInitiative && (
-            <button
-              type="button"
-              className={styles.inlineLink}
-              onClick={() => setIsCreatingInitiative(true)}
-            >
+            <button type="button" className={styles.inlineLink} onClick={() => setIsCreatingInitiative(true)}>
               + New initiative
             </button>
           )}
@@ -196,20 +230,10 @@ export function AchievementForm({ weekId, initiatives: initialInitiatives, initi
                 if (event.key === 'Escape') { setIsCreatingInitiative(false); setNewInitiativeTitle(''); setInitiativeError('') }
               }}
             />
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleCreateInitiative}
-              disabled={!newInitiativeTitle.trim() || isCreatingInitiativePending}
-            >
+            <Button type="button" size="sm" onClick={handleCreateInitiative} disabled={!newInitiativeTitle.trim() || isCreatingInitiativePending}>
               {isCreatingInitiativePending ? 'Creating…' : 'Create'}
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => { setIsCreatingInitiative(false); setNewInitiativeTitle(''); setInitiativeError('') }}
-            >
+            <Button type="button" variant="ghost" size="sm" onClick={() => { setIsCreatingInitiative(false); setNewInitiativeTitle(''); setInitiativeError('') }}>
               Cancel
             </Button>
           </div>
@@ -230,6 +254,53 @@ export function AchievementForm({ weekId, initiatives: initialInitiatives, initi
         )}
         {initiativeError && <p className={styles.error}>{initiativeError}</p>}
       </div>
+
+      {allPullRequests.length > 0 && (
+        <div className={styles.field}>
+          <label className={styles.label}>Linked PRs (optional)</label>
+          {selectedPrs.length > 0 && (
+            <div className={styles.prChips}>
+              {selectedPrs.map((pr) => (
+                <span key={pr.id} className={styles.prChip}>
+                  <span className={styles.prChipTitle}>{pr.title}</span>
+                  <span className={styles.prChipWeek}>{formatWeekLabel(pr.week.weekStart)}</span>
+                  <button type="button" className={styles.prChipRemove} onClick={() => handlePrRemove(pr.id)}>✕</button>
+                </span>
+              ))}
+            </div>
+          )}
+          <div className={styles.prCombobox}>
+            <input
+              id="ach-pr"
+              className={styles.input}
+              value={prSearch}
+              placeholder={selectedPrs.length > 0 ? 'Add another PR…' : 'Search PRs…'}
+              autoComplete="off"
+              onFocus={() => setPrDropdownOpen(true)}
+              onBlur={() => setTimeout(() => setPrDropdownOpen(false), 150)}
+              onChange={(event) => { setPrSearch(event.target.value); setPrDropdownOpen(true) }}
+            />
+            {prDropdownOpen && (availablePrs.length > 0 || prSearch) && (
+              <div className={styles.prDropdown}>
+                {availablePrs.map((pr) => (
+                  <button
+                    key={pr.id}
+                    type="button"
+                    className={styles.prDropdownItem}
+                    onMouseDown={() => handlePrAdd(pr.id)}
+                  >
+                    <span className={styles.prDropdownTitle}>{pr.title}</span>
+                    <span className={styles.prDropdownWeek}>{formatWeekLabel(pr.week.weekStart)}</span>
+                  </button>
+                ))}
+                {availablePrs.length === 0 && prSearch && (
+                  <span className={styles.prDropdownEmpty}>No PRs match &ldquo;{prSearch}&rdquo;</span>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className={styles.field}>
         <label className={styles.label} htmlFor="ach-detail">Detail (optional)</label>

@@ -42,6 +42,8 @@ export type Achievement = {
   category: string
   weekId: string
   initiativeId: string | null
+  prId: string | null
+  prIds: string[]
   isHighlight: boolean
   companyValues: string[]
   createdAt: Date
@@ -102,6 +104,10 @@ export type WeekWithRelations = Week & {
   notes: Note[]
 }
 
+export type PullRequestWithWeek = PullRequest & {
+  week: Pick<Week, 'weekStart'>
+}
+
 export type AchievementWithWeek = Achievement & {
   week: Pick<Week, 'id' | 'weekStart' | 'aiReviewSummary'>
   initiative: { id: string; title: string } | null
@@ -129,6 +135,7 @@ export type AchievementInput = {
   detail?: string
   category: AchievementCategory
   initiativeId?: string | null
+  prIds?: string[]
   isHighlight?: boolean
   companyValues?: string[]
 }

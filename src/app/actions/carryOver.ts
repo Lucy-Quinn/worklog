@@ -9,9 +9,6 @@ export type CarryOverCandidate = {
   title: string
   status?: string
   link?: string | null
-  ticketKey?: string
-  url?: string
-  notes?: string | null
 }
 
 export type CarryOverCandidates = {
@@ -49,6 +46,7 @@ export const getCarryOverCandidates = async (weekId: string): Promise<CarryOverC
   }
 }
 
+// Copies open PRs into the new week. The originals stay in the previous week.
 export const carryOverItems = async (
   toWeekId: string,
   prIds: string[],

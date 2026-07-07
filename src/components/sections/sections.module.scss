@@ -165,6 +165,18 @@
   }
 }
 
+.prLink {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  color: $color-text-muted;
+  text-decoration: none;
+
+  &:is(a):hover {
+    color: $color-accent;
+    text-decoration: underline;
+  }
+}
+
 .itemNotes {
   font-size: $font-size-sm;
   color: $color-text-secondary;

@@ -5,13 +5,14 @@ import { prisma } from '@/lib/prisma'
 import { getWeekStart } from '@/lib/utils'
 import type { ActionResult, WeekWithRelations } from '@/types'
 
-export async function createWeek(weekStart: Date): Promise<ActionResult<WeekWithRelations>> {
-  const normalised = getWeekStart(weekStart)
+const weekInclude = { pullRequests: true, tickets: true, achievements: true, notes: true } as const
 
+export const createWeek = async (weekStart: Date): Promise<ActionResult<WeekWithRelations>> => {
+  const normalised = getWeekStart(weekStart)
   try {
     const week = await prisma.week.create({
       data: { weekStart: normalised },
-      include: { pullRequests: true, tickets: true, achievements: true, notes: true },
+      include: weekInclude,
     })
     revalidatePath('/')
     return { success: true, data: week }
@@ -25,21 +26,13 @@ export async function createWeek(weekStart: Date): Promise<ActionResult<WeekWith
   }
 }
 
-export async function getOrCreateCurrentWeek(): Promise<ActionResult<WeekWithRelations>> {
+export const getOrCreateCurrentWeek = async (): Promise<ActionResult<WeekWithRelations>> => {
   const weekStart = getWeekStart(new Date())
-
   try {
-    const existing = await prisma.week.findUnique({
-      where: { weekStart },
-      include: { pullRequests: true, tickets: true, achievements: true, notes: true },
-    })
-
+    const existing = await prisma.week.findUnique({ where: { weekStart }, include: weekInclude })
     if (existing) return { success: true, data: existing }
 
-    const created = await prisma.week.create({
-      data: { weekStart },
-      include: { pullRequests: true, tickets: true, achievements: true, notes: true },
-    })
+    const created = await prisma.week.create({ data: { weekStart }, include: weekInclude })
     revalidatePath('/')
     return { success: true, data: created }
   } catch {
@@ -47,10 +40,7 @@ export async function getOrCreateCurrentWeek(): Promise<ActionResult<WeekWithRel
   }
 }
 
-export async function updateWeekSummary(
-  weekId: string,
-  summary: string,
-): Promise<ActionResult> {
+export const updateWeekSummary = async (weekId: string, summary: string): Promise<ActionResult> => {
   try {
     await prisma.week.update({ where: { id: weekId }, data: { summary } })
     revalidatePath('/')
@@ -61,7 +51,7 @@ export async function updateWeekSummary(
   }
 }
 
-export async function deleteWeek(weekId: string): Promise<ActionResult> {
+export const deleteWeek = async (weekId: string): Promise<ActionResult> => {
   try {
     await prisma.week.delete({ where: { id: weekId } })
     revalidatePath('/')
@@ -70,4 +60,3 @@ export async function deleteWeek(weekId: string): Promise<ActionResult> {
     return { success: false, error: 'Failed to delete week.' }
   }
 }
-

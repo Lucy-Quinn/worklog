@@ -17,25 +17,36 @@ type CarryOverBannerProps = {
 }
 
 export const CarryOverBanner = ({ weekId, candidates }: CarryOverBannerProps) => {
-  const storageKey = `carryover_done_${weekId}`
+  const storageKey = `carryover_dismissed_${weekId}`
 
   const [isVisible, setIsVisible] = useState(false)
-  const [selectedPrIds, setSelectedPrIds] = useState<Set<string>>(
-    () => new Set(candidates.pullRequests.map((pr) => pr.id))
-  )
+  // Only the PRs not previously dismissed — the user never sees the same PR twice
+  const [visiblePrs, setVisiblePrs] = useState<typeof candidates.pullRequests>([])
+  const [selectedPrIds, setSelectedPrIds] = useState<Set<string>>(new Set())
   const [isPending, setIsPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!localStorage.getItem(storageKey)) {
+    const dismissed: string[] = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
+    const newPrs = candidates.pullRequests.filter((pr) => !dismissed.includes(pr.id))
+    if (newPrs.length > 0) {
+      setVisiblePrs(newPrs)
+      setSelectedPrIds(new Set(newPrs.map((pr) => pr.id)))
       setIsVisible(true)
     }
-  }, [storageKey])
+  }, [storageKey, candidates.pullRequests])
 
   if (!isVisible) return null
 
+  // Adds the currently shown PR IDs to the permanent dismissed list.
+  const markDismissed = () => {
+    const prev: string[] = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
+    const next = [...new Set([...prev, ...visiblePrs.map((pr) => pr.id)])]
+    localStorage.setItem(storageKey, JSON.stringify(next))
+  }
+
   const dismiss = () => {
-    localStorage.setItem(storageKey, '1')
+    markDismissed()
     setIsVisible(false)
   }
 
@@ -55,7 +66,7 @@ export const CarryOverBanner = ({ weekId, candidates }: CarryOverBannerProps) =>
     const result = await carryOverItems(weekId, [...selectedPrIds], candidates.fromWeekId)
     setIsPending(false)
     if (result.success) {
-      localStorage.setItem(storageKey, '1')
+      markDismissed()
       setIsVisible(false)
     } else {
       setError(result.error)
@@ -69,10 +80,10 @@ export const CarryOverBanner = ({ weekId, candidates }: CarryOverBannerProps) =>
     <div className={styles.banner}>
       <div className={styles.title}>Open items from {fromWeekLabel}</div>
 
-      {candidates.pullRequests.length > 0 && (
+      {visiblePrs.length > 0 && (
         <div className={styles.group}>
           <div className={styles.groupLabel}>Pull Requests</div>
-          {candidates.pullRequests.map((pr) => (
+          {visiblePrs.map((pr) => (
             <label key={pr.id} className={styles.item}>
               <input
                 type="checkbox"
