@@ -7,10 +7,12 @@ import { formatWeekRange } from '@/lib/utils'
 import { WeekHeader } from '@/components/week-detail/WeekHeader'
 import { AICard } from '@/components/week-detail/AICard'
 import { WeeklySummary } from '@/components/week-detail/WeeklySummary'
+import { CarryOverBanner } from '@/components/week-detail/CarryOverBanner/CarryOverBanner'
 import { PRSection } from '@/components/sections/PRSection'
 import { TicketSection } from '@/components/sections/TicketSection'
 import { AchievementSection } from '@/components/sections/AchievementSection'
 import { NotesSection } from '@/components/sections/NotesSection'
+import { getCarryOverCandidates } from '@/app/actions/carryOver'
 import styles from './page.module.scss'
 
 type WeekPageProps = {
@@ -27,7 +29,7 @@ export async function generateMetadata({ params }: WeekPageProps): Promise<Metad
 export default async function WeekPage({ params }: WeekPageProps) {
   const { id } = await params
 
-  const [week, initiatives] = await Promise.all([
+  const [week, initiatives, carryOverCandidates] = await Promise.all([
     prisma.week.findUnique({
       where: { id },
       include: {
@@ -38,6 +40,7 @@ export default async function WeekPage({ params }: WeekPageProps) {
       },
     }),
     prisma.initiative.findMany({ orderBy: [{ status: 'asc' }, { startedAt: 'desc' }] }),
+    getCarryOverCandidates(id),
   ])
 
   if (!week) notFound()
@@ -55,6 +58,10 @@ export default async function WeekPage({ params }: WeekPageProps) {
 
       <div className={styles.layout}>
         <div className={styles.main}>
+          {carryOverCandidates && (
+            <CarryOverBanner weekId={week.id} candidates={carryOverCandidates} />
+          )}
+
           <AICard
             weekId={week.id}
             conciseSummary={week.aiConciseSummary}
