@@ -11,7 +11,7 @@ export default async function InitiativesPage() {
   const initiatives = await prisma.initiative.findMany({
     orderBy: [{ status: 'asc' }, { startedAt: 'desc' }],
     include: {
-      _count: { select: { achievements: true } },
+      achievements: { select: { week: { select: { weekStart: true } } } },
     },
   })
 
@@ -22,7 +22,8 @@ export default async function InitiativesPage() {
     status: initiative.status,
     startedAt: initiative.startedAt.toISOString(),
     completedAt: initiative.completedAt?.toISOString() ?? null,
-    achievementCount: initiative._count.achievements,
+    category: initiative.category,
+    achievementWeeks: initiative.achievements.map((achievement) => achievement.week.weekStart.toISOString()),
   }))
 
   return <InitiativesList initiatives={serialized} />

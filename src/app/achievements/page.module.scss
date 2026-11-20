@@ -92,28 +92,6 @@
   color: $color-accent;
 }
 
-.initiativeSelect {
-  height: 30px;
-  padding: 0 $space-5 0 $space-3;
-  border: 1px solid $color-border;
-  border-radius: 20px;
-  background: $color-surface;
-  font-family: $font-family;
-  font-size: $font-size-sm;
-  color: $color-text-secondary;
-  cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2394a3b8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right $space-3 center;
-
-  &:focus {
-    outline: none;
-    border-color: $color-accent;
-  }
-}
-
 // ─── Sub-filters (company values + highlights) ────────────────────────────────
 
 .subFilters {
@@ -136,15 +114,15 @@
   transition: all 0.15s ease;
 
   &:hover {
-    border-color: #D97706;
-    color: #D97706;
+    border-color: $color-status-opened;
+    color: $color-status-opened;
   }
 }
 
 .highlightChipActive {
-  background: #FEF3C7;
-  border-color: #D97706;
-  color: #D97706;
+  background: $color-status-opened-bg;
+  border-color: $color-status-opened;
+  color: $color-status-opened;
 }
 
 // ─── List ─────────────────────────────────────────────────────────────────────

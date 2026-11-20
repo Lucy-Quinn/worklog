@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
+import { isEndBeforeStart } from '@/lib/utils'
 import type { ActionResult, Initiative, InitiativeInput } from '@/types'
 
 const revalidate = (id?: string) => {
@@ -11,6 +12,9 @@ const revalidate = (id?: string) => {
 
 export const createInitiative = async (data: InitiativeInput): Promise<ActionResult<Initiative>> => {
   try {
+    if (isEndBeforeStart(data.startedAt, data.completedAt)) {
+      return { success: false, error: 'The completed date cannot be before the start date.' }
+    }
     const initiative = await prisma.initiative.create({
       data: {
         title: data.title,
@@ -46,6 +50,12 @@ export const updateInitiative = async (
       } else if (data.status === 'ACTIVE' && existing.status === 'COMPLETED') {
         completedAt = null
       }
+    }
+
+    const effectiveStart = data.startedAt ?? existing.startedAt
+    const effectiveEnd = completedAt === undefined ? existing.completedAt : completedAt
+    if (isEndBeforeStart(effectiveStart, effectiveEnd)) {
+      return { success: false, error: 'The completed date cannot be before the start date.' }
     }
 
     const initiative = await prisma.initiative.update({

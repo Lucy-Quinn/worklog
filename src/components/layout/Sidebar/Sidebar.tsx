@@ -1,5 +1,7 @@
+import { Fragment } from 'react'
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
+import { getCurrentCycle, getCycleForDate } from '@/lib/reviewCycles'
 import { formatWeekLabel, isCurrentWeek } from '@/lib/utils'
 import { NavItem, WeekNavItem } from './NavItem'
 import { NewWeekButton } from './NewWeekButton'
@@ -15,6 +17,7 @@ export async function Sidebar() {
   })
 
   const currentWeek = weeks.find((w) => isCurrentWeek(w.weekStart))
+  const currentCycleFrom = getCurrentCycle().from
 
   return (
     <aside className={styles.sidebar}>
@@ -43,14 +46,26 @@ export async function Sidebar() {
         <div className={styles.weeksNav}>
           <span className={styles.weeksLabel}>Recent</span>
           <nav className={styles.weeksList}>
-            {weeks.map((week) => (
-              <WeekNavItem
-                key={week.id}
-                id={week.id}
-                label={formatWeekLabel(week.weekStart)}
-                isCurrent={isCurrentWeek(week.weekStart)}
-              />
-            ))}
+            {weeks.map((week, index) => {
+              const cycle = getCycleForDate(week.weekStart)
+              const previousWeek = weeks[index - 1]
+              const startsCycleGroup = !previousWeek || getCycleForDate(previousWeek.weekStart).from !== cycle.from
+              return (
+                <Fragment key={week.id}>
+                  {startsCycleGroup && (
+                    <span className={styles.cycleLabel}>
+                      {cycle.label}
+                      {cycle.from === currentCycleFrom && <span className={styles.cycleCurrent}>Current</span>}
+                    </span>
+                  )}
+                  <WeekNavItem
+                    id={week.id}
+                    label={formatWeekLabel(week.weekStart)}
+                    isCurrent={isCurrentWeek(week.weekStart)}
+                  />
+                </Fragment>
+              )
+            })}
           </nav>
         </div>
       )}

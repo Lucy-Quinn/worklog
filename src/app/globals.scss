@@ -5,6 +5,8 @@
 // =============================================================================
 
 :root {
+  color-scheme: light;
+
   // Surface
   --bg-main:  #F8FAFC;
   --bg-card:  #FFFFFF;
@@ -24,10 +26,12 @@
   --color-primary-hover:  #0284C7;
   --color-primary-soft:   rgba(14, 165, 233, 0.08);
   --color-primary-border: #7DD3FC;
+  --on-primary:           #FFFFFF;
 
   // Danger
   --color-danger:    #DC2626;
   --color-danger-bg: #FEF2F2;
+  --color-danger-border: #FCA5A5;
 
   // PR status
   --status-opened:      #D97706;
@@ -39,6 +43,7 @@
 
   // Achievement items — deliberately distinct, not blue wash
   --achievement-bg:     #F0F9FF;
+  --achievement-hover:  #E0F2FE;
   --achievement-border: #0EA5E9;
 
   // Achievement categories
@@ -63,6 +68,9 @@
 }
 
 html[data-theme="dark"] {
+  // Makes native controls (date inputs, scrollbars) use light icons on dark surfaces
+  color-scheme: dark;
+
   // Surface
   --bg-main:  #0F172A;
   --bg-card:  #1E293B;
@@ -82,10 +90,12 @@ html[data-theme="dark"] {
   --color-primary-hover:  #0EA5E9;
   --color-primary-soft:   rgba(56, 189, 248, 0.15);
   --color-primary-border: #075985;
+  --on-primary:           #0F172A;
 
   // Danger
   --color-danger:    #F87171;
   --color-danger-bg: rgba(248, 113, 113, 0.1);
+  --color-danger-border: rgba(248, 113, 113, 0.45);
 
   // PR status
   --status-opened:      #FBBF24;
@@ -96,7 +106,8 @@ html[data-theme="dark"] {
   --status-reviewed-bg: rgba(129, 140, 248, 0.12);
 
   // Achievement items
-  --achievement-bg:     rgba(30, 58, 138, 0.35);
+  --achievement-bg:     rgba(56, 189, 248, 0.10);
+  --achievement-hover:  rgba(56, 189, 248, 0.17);
   --achievement-border: #38BDF8;
 
   // Achievement categories

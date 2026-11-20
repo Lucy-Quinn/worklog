@@ -5,6 +5,7 @@ import { FormShell } from '@/components/ui/FormShell'
 import { RichTextarea } from '@/components/ui/RichTextarea'
 import { createPullRequest, updatePullRequest } from '@/app/actions/pullRequests'
 import type { PullRequest, PRStatus, Ticket } from '@/types'
+import { Select } from '@/components/ui/Select'
 import styles from '../forms.module.scss'
 
 type PRFormProps = {
@@ -86,16 +87,12 @@ export function PRForm({ weekId, tickets, initial, onSuccess, onCancel, onDelete
         </div>
         <div className={styles.field} style={{ flex: '0 0 130px' }}>
           <label className={styles.label} htmlFor="pr-status">Status</label>
-          <select
+          <Select
             id="pr-status"
-            className={styles.select}
             value={status}
-            onChange={(event) => setStatus(event.target.value as PRStatus)}
-          >
-            {PR_STATUSES.map((statusOption) => (
-              <option key={statusOption.value} value={statusOption.value}>{statusOption.label}</option>
-            ))}
-          </select>
+            options={PR_STATUSES}
+            onChange={setStatus}
+          />
         </div>
       </div>
 
@@ -114,17 +111,15 @@ export function PRForm({ weekId, tickets, initial, onSuccess, onCancel, onDelete
       {tickets.length > 0 && (
         <div className={styles.field}>
           <label className={styles.label} htmlFor="pr-ticket">Linked Jira ticket (optional)</label>
-          <select
+          <Select
             id="pr-ticket"
-            className={styles.select}
             value={ticketId}
-            onChange={(event) => handleTicketChange(event.target.value)}
-          >
-            <option value="">— No linked ticket —</option>
-            {tickets.map((ticket) => (
-              <option key={ticket.id} value={ticket.id}>{ticket.ticketKey} · {ticket.title}</option>
-            ))}
-          </select>
+            options={[
+              { value: '', label: '— No linked ticket —' },
+              ...tickets.map((ticket) => ({ value: ticket.id, label: `${ticket.ticketKey} · ${ticket.title}` })),
+            ]}
+            onChange={handleTicketChange}
+          />
         </div>
       )}
 

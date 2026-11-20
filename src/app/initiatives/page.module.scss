@@ -41,11 +41,78 @@
   gap: $space-2;
 }
 
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-4;
+}
+
+.chips {
+  display: flex;
+  gap: $space-2;
+}
+
+.chip {
+  padding: $space-1 $space-3;
+  border-radius: 20px;
+  border: 1px solid $color-border;
+  background: transparent;
+  font-family: $font-family;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-secondary;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: $color-accent;
+    color: $color-accent;
+  }
+}
+
+.chipActive {
+  background: $color-accent-bg;
+  border-color: $color-accent-border;
+  color: $color-accent;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: $space-3;
+}
+
+.cardBadges {
+  display: flex;
+  gap: $space-1;
+  flex-shrink: 0;
+}
+
+.cardFooter {
+  display: flex;
+  justify-content: space-between;
+  gap: $space-2;
+  margin-top: auto;
+  padding-top: $space-3;
+  border-top: 1px solid $color-border;
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+}
+
+.cardCount {
+  font-weight: $font-weight-medium;
+  color: $color-text-secondary;
+}
+
 .card {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
   padding: $space-4 $space-5;
   background: $color-surface;
-  border: 1px solid #E2E8F0;
+  border: 1px solid $color-border;
   border-radius: 12px;
   text-decoration: none;
   color: inherit;
@@ -53,7 +120,7 @@
   cursor: pointer;
 
   &:hover {
-    background: #F8FAFC;
+    background: $color-bg;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
   }
 }
@@ -67,8 +134,8 @@
 .cardHeader {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: $space-2;
-  flex-wrap: wrap;
 }
 
 .cardTitle {
@@ -84,6 +151,10 @@
   color: $color-text-secondary;
   margin: 0;
   line-height: $line-height-normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .cardMeta {
@@ -150,7 +221,7 @@
 .achievementCard {
   padding: $space-4;
   background: $color-surface;
-  border: 1px solid #E2E8F0;
+  border: 1px solid $color-border;
   border-radius: $radius;
   display: flex;
   flex-direction: column;

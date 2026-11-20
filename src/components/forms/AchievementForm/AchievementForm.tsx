@@ -9,6 +9,7 @@ import { createInitiative } from '@/app/actions/initiatives'
 import { COMPANY_VALUES } from '@/lib/constants'
 import { formatWeekLabel } from '@/lib/utils'
 import type { Achievement, AchievementCategory, Initiative, PullRequestWithWeek } from '@/types'
+import { Select } from '@/components/ui/Select'
 import styles from '../forms.module.scss'
 
 const FORM_COMPANY_VALUES = COMPANY_VALUES.filter((option) => option.value !== '')
@@ -195,16 +196,12 @@ export function AchievementForm({ weekId, initiatives: initialInitiatives, allPu
         </div>
         <div className={styles.field} style={{ flex: '0 0 150px' }}>
           <label className={styles.label} htmlFor="ach-category">Category</label>
-          <select
+          <Select
             id="ach-category"
-            className={styles.select}
             value={category}
-            onChange={(event) => setCategory(event.target.value as AchievementCategory)}
-          >
-            {CATEGORIES.map((categoryOption) => (
-              <option key={categoryOption.value} value={categoryOption.value}>{categoryOption.label}</option>
-            ))}
-          </select>
+            options={CATEGORIES}
+            onChange={setCategory}
+          />
         </div>
       </div>
 
@@ -238,19 +235,18 @@ export function AchievementForm({ weekId, initiatives: initialInitiatives, allPu
             </Button>
           </div>
         ) : (
-          <select
+          <Select
             id="ach-initiative"
-            className={styles.select}
             value={initiativeId}
-            onChange={(event) => setInitiativeId(event.target.value)}
-          >
-            <option value="">— No initiative —</option>
-            {initiatives.map((initiative) => (
-              <option key={initiative.id} value={initiative.id}>
-                {initiative.title}{initiative.status === 'COMPLETED' ? ' (completed)' : ''}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: '', label: '— No initiative —' },
+              ...initiatives.map((initiative) => ({
+                value: initiative.id,
+                label: `${initiative.title}${initiative.status === 'COMPLETED' ? ' (completed)' : ''}`,
+              })),
+            ]}
+            onChange={setInitiativeId}
+          />
         )}
         {initiativeError && <p className={styles.error}>{initiativeError}</p>}
       </div>

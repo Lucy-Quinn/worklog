@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { ExportButtons } from './ExportButtons'
+import { ReviewExport } from './ReviewExport'
 import { ThemeToggle } from '@/components/layout/Sidebar/ThemeToggle'
 import styles from './page.module.scss'
 
@@ -36,6 +37,7 @@ export default function SettingsPage() {
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Export</h2>
           <div className={styles.sectionBody}>
+            <ReviewExport />
             <ExportButtons />
           </div>
         </section>

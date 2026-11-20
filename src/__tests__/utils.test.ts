@@ -1,4 +1,8 @@
 import {
+  isEndBeforeStart,
+  monthRangeToDates,
+  isInMonthRange,
+  overlapsMonthRange,
   getWeekStart,
   getWeekEnd,
   formatWeekRange,
@@ -112,5 +116,46 @@ describe('stripMarkdown', () => {
 
   it('returns plain text unchanged', () => {
     expect(stripMarkdown('just plain text')).toBe('just plain text')
+  })
+})
+
+describe('month range helpers', () => {
+  it('isInMonthRange is inclusive and treats empty bounds as open', () => {
+    expect(isInMonthRange('2026-04-06T00:00:00Z', '2026-04', '2026-09')).toBe(true)
+    expect(isInMonthRange('2026-09-28T00:00:00Z', '2026-04', '2026-09')).toBe(true)
+    expect(isInMonthRange('2026-03-30T00:00:00Z', '2026-04', '2026-09')).toBe(false)
+    expect(isInMonthRange('2026-10-05T00:00:00Z', '2026-04', '2026-09')).toBe(false)
+    expect(isInMonthRange('2020-01-06T00:00:00Z', '', '')).toBe(true)
+  })
+
+  it('overlapsMonthRange handles ongoing and finished initiatives', () => {
+    expect(overlapsMonthRange('2026-01-01T00:00:00Z', null, '2026-04', '2026-09')).toBe(true)
+    expect(overlapsMonthRange('2026-01-01T00:00:00Z', '2026-03-15T00:00:00Z', '2026-04', '2026-09')).toBe(false)
+    expect(overlapsMonthRange('2026-10-01T00:00:00Z', null, '2026-04', '2026-09')).toBe(false)
+  })
+})
+
+describe('monthRangeToDates', () => {
+  it('spans the first day of the start month to the last moment of the end month', () => {
+    const { start, end } = monthRangeToDates('2026-04', '2026-09')
+    expect(start.toISOString()).toBe('2026-04-01T00:00:00.000Z')
+    expect(end.toISOString()).toBe('2026-09-30T23:59:59.999Z')
+  })
+  it('leaves empty bounds open-ended', () => {
+    const { start, end } = monthRangeToDates('', '')
+    expect(start.getTime()).toBe(0)
+    expect(end.getUTCFullYear()).toBe(9999)
+  })
+})
+
+describe('isEndBeforeStart', () => {
+  it('flags an end earlier than the start', () => {
+    expect(isEndBeforeStart('2026-05-10', '2026-05-01')).toBe(true)
+  })
+  it('allows same day, later end and missing dates', () => {
+    expect(isEndBeforeStart('2026-05-10', '2026-05-10')).toBe(false)
+    expect(isEndBeforeStart('2026-05-10', '2026-06-01')).toBe(false)
+    expect(isEndBeforeStart('2026-05-10', null)).toBe(false)
+    expect(isEndBeforeStart(undefined, '2026-05-01')).toBe(false)
   })
 })

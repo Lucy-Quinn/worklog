@@ -4,8 +4,12 @@ import { useState } from 'react'
 import { Badge } from '@/components/ui/Badge'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { AchievementRow } from '@/components/ui/AchievementRow'
+import { DateRangeFilter } from '@/components/ui/DateRangeFilter'
 import { COMPANY_VALUES } from '@/lib/constants'
+import { getCurrentCycle } from '@/lib/reviewCycles'
+import { isInMonthRange } from '@/lib/utils'
 import type { AchievementCategory } from '@/types'
+import { Select } from '@/components/ui/Select'
 import styles from './page.module.scss'
 
 type AchievementItem = {
@@ -33,6 +37,8 @@ const LEGEND: { value: AchievementCategory; description: string }[] = [
   { value: 'LEADERSHIP',    description: 'Operating above your level — driving decisions, mentoring, owning outcomes end-to-end.' },
 ]
 
+const NO_INITIATIVE = '__none__'
+
 const CATEGORIES: { value: AchievementCategory | 'ALL'; label: string }[] = [
   { value: 'ALL', label: 'All' },
   { value: 'IMPACT', label: 'Impact' },
@@ -49,6 +55,10 @@ export function AchievementsList({ achievements }: AchievementsListProps) {
   const [initiativeId, setInitiativeId] = useState('')
   const [companyValue, setCompanyValue] = useState('')
   const [highlightsOnly, setHighlightsOnly] = useState(false)
+  const [dateRange, setDateRange] = useState(() => {
+    const { from, to } = getCurrentCycle()
+    return { from, to }
+  })
 
   const initiatives = Array.from(
     new Map(
@@ -60,7 +70,12 @@ export function AchievementsList({ achievements }: AchievementsListProps) {
 
   const filtered = achievements
     .filter((achievement) => category === 'ALL' || achievement.category === category)
-    .filter((achievement) => !initiativeId || achievement.initiativeId === initiativeId)
+    .filter((achievement) => isInMonthRange(achievement.weekStart, dateRange.from, dateRange.to))
+    .filter((achievement) => {
+      if (!initiativeId) return true
+      if (initiativeId === NO_INITIATIVE) return achievement.initiativeId === null
+      return achievement.initiativeId === initiativeId
+    })
     .filter((achievement) => !companyValue || (achievement.companyValues ?? []).includes(companyValue))
     .filter((achievement) => !highlightsOnly || achievement.isHighlight)
 
@@ -90,19 +105,20 @@ export function AchievementsList({ achievements }: AchievementsListProps) {
                 </button>
               ))}
             </div>
-            {initiatives.length > 0 && (
-              <select
-                className={styles.initiativeSelect}
-                value={initiativeId}
-                onChange={(event) => setInitiativeId(event.target.value)}
-              >
-                <option value="">All initiatives</option>
-                {initiatives.map((initiative) => (
-                  <option key={initiative.id} value={initiative.id}>{initiative.title}</option>
-                ))}
-              </select>
-            )}
+            <Select
+              variant="pill"
+              ariaLabel="Filter by initiative"
+              value={initiativeId}
+              options={[
+                { value: '', label: 'All achievements' },
+                { value: NO_INITIATIVE, label: 'No initiative' },
+                ...initiatives.map((initiative) => ({ value: initiative.id, label: initiative.title })),
+              ]}
+              onChange={setInitiativeId}
+            />
           </div>
+
+          <DateRangeFilter from={dateRange.from} to={dateRange.to} onChange={setDateRange} />
 
           <div className={styles.subFilters}>
             {COMPANY_VALUES.map((companyValueOption) => (

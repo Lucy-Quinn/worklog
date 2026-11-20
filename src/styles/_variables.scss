@@ -4,6 +4,7 @@
 
 // Colors — surface
 $color-bg:            var(--bg-main);
+$color-bg-hover:       var(--bg-hover);
 $color-surface:       var(--bg-card);
 $color-border:        var(--border-default);
 $color-border-strong: var(--border-strong);
@@ -18,10 +19,17 @@ $color-accent:        var(--color-primary);
 $color-accent-hover:  var(--color-primary-hover);
 $color-accent-bg:     var(--color-primary-soft);
 $color-accent-border: var(--color-primary-border);
+$color-on-accent:     var(--on-primary);
 
 // Colors — danger
 $color-danger:    var(--color-danger);
 $color-danger-bg: var(--color-danger-bg);
+$color-danger-border: var(--color-danger-border);
+
+// Achievement items
+$color-achievement-bg:     var(--achievement-bg);
+$color-achievement-hover:  var(--achievement-hover);
+$color-achievement-border: var(--achievement-border);
 
 // Colors — PR status
 $color-status-opened:      var(--status-opened);

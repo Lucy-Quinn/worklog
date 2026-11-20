@@ -4,7 +4,7 @@
 .card {
   @include card;
   padding: $space-5 $space-6;
-  border-color: #0EA5E9;
+  border-color: $color-accent;
   background: $color-surface;
   background-image: linear-gradient(to top left, rgba(14, 165, 233, 0.08) 0%, transparent 60%);
 }
@@ -25,7 +25,7 @@
 
 .sparkle {
   font-size: 14px;
-  color: #0EA5E9;
+  color: $color-accent;
   font-weight: $font-weight-bold;
   filter: drop-shadow(0 0 4px rgba(14, 165, 233, 0.4));
 }

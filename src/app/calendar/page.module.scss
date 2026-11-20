@@ -25,7 +25,7 @@
 
 .calendarCard {
   background: $color-surface;
-  border: 1px solid #E2E8F0;
+  border: 1px solid $color-border;
   border-radius: 16px;
   padding: $space-6 $space-8;
 }
@@ -113,10 +113,10 @@
 
 .weekRowLogged {
   cursor: pointer;
-  background: #F8FAFC;
+  background: $color-bg;
 
   &:hover {
-    background: #F1F5F9;
+    background: $color-bg-hover;
   }
 }
 
@@ -128,11 +128,11 @@
 
 // Left accent via inset shadow — no layout shift, respects border-radius
 .weekRowCurrent {
-  background: #EFF6FF;
-  box-shadow: inset 3px 0 0 #0EA5E9;
+  background: $color-accent-bg;
+  box-shadow: inset 3px 0 0 $color-accent;
 
   &:hover {
-    background: #E8F4FD;
+    background: $color-achievement-hover;
   }
 }
 
@@ -155,8 +155,8 @@
 }
 
 .cellToday .dayNum {
-  background: #0EA5E9;
-  color: white;
+  background: $color-accent;
+  color: $color-on-accent;
   width: 26px;
   height: 26px;
   border-radius: 50%;
@@ -244,8 +244,8 @@
   width: 10px;
   height: 10px;
   border-radius: 2px;
-  background: #EFF6FF;
-  box-shadow: inset 2px 0 0 #0EA5E9;
+  background: $color-accent-bg;
+  box-shadow: inset 2px 0 0 $color-accent;
   flex-shrink: 0;
 }
 
@@ -253,6 +253,6 @@
   width: 10px;
   height: 10px;
   border-radius: 2px;
-  background: #F1F5F9;
+  background: $color-bg-hover;
   flex-shrink: 0;
 }

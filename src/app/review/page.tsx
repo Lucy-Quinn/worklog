@@ -1,289 +1,294 @@
 'use client'
 
-import { useEffect, useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { AchievementRow } from '@/components/ui/AchievementRow'
+import { DateRangeFilter } from '@/components/ui/DateRangeFilter'
 import { getAchievementsForReview } from '@/app/actions/achievements'
-import { getWeekStart } from '@/lib/utils'
-import { CATEGORY_LABELS, COMPANY_VALUES } from '@/lib/constants'
-import type { AchievementWithWeek, AchievementCategory } from '@/types'
+import { getLastCompletedCycle } from '@/lib/reviewCycles'
+import { sortEvidence, toEvidenceText, toImpactText } from '@/lib/reviewEvidence'
+import { monthRangeToDates } from '@/lib/utils'
+import { RECOGNITION_CATEGORIES, REVIEW_IMPACT_PROMPTS, REVIEW_VALUES } from '@/lib/constants'
+import type { AchievementCategory, AchievementWithWeek } from '@/types'
 import styles from './page.module.scss'
 
-const CATEGORY_ORDER: AchievementCategory[] = ['IMPACT', 'DELIVERY', 'QUALITY', 'COLLABORATION', 'INITIATIVE', 'LEADERSHIP', 'RECOGNITION']
+const IMPACT_TAB = 'IMPACT'
 
-function toDateInputValue(date: Date): string {
-  return date.toISOString().slice(0, 10)
+// One tab per Leapsome field, in the same order.
+const TABS = [
+  ...REVIEW_VALUES.map(({ value, label, prompt }) => ({ key: value, label, prompt })),
+  { key: IMPACT_TAB, label: 'Impact', prompt: 'Key contributions and their impact over the cycle' },
+]
+
+type SelectableListProps = {
+  tabKey: string
+  items: AchievementWithWeek[]
+  showInitiative: boolean
+  excluded: Set<string>
+  onToggle: (key: string) => void
 }
 
+const SelectableList = ({ tabKey, items, showInitiative, excluded, onToggle }: SelectableListProps) => (
+  <div className={styles.achievementList}>
+    {items.map((achievement) => {
+      const key = `${tabKey}:${achievement.id}`
+      return (
+        <div key={achievement.id} className={styles.selectableRow}>
+          <input
+            type="checkbox"
+            className={styles.checkbox}
+            checked={!excluded.has(key)}
+            onChange={() => onToggle(key)}
+            aria-label={`Include "${achievement.title}" when copying`}
+          />
+          <div className={styles.selectableRowBody}>
+            <AchievementRow
+              id={achievement.id}
+              weekId={achievement.week.id}
+              title={achievement.title}
+              detail={achievement.detail}
+              category={achievement.category}
+              isHighlight={achievement.isHighlight}
+              companyValues={achievement.companyValues}
+              weekStart={achievement.week.weekStart}
+              initiativeTitle={showInitiative ? achievement.initiative?.title : null}
+            />
+          </div>
+        </div>
+      )
+    })}
+  </div>
+)
+
 export default function ReviewPage() {
-  const defaultTo = new Date()
-  const defaultFrom = getWeekStart(new Date(defaultTo.getTime() - 30 * 24 * 60 * 60 * 1000))
-
-  const [fromValue, setFromValue] = useState(toDateInputValue(defaultFrom))
-  const [toValue, setToValue] = useState(toDateInputValue(defaultTo))
+  // The cycle under review is the most recent one that has ended.
+  const [dateRange, setDateRange] = useState(() => {
+    const { from, to } = getLastCompletedCycle()
+    return { from, to }
+  })
   const [achievements, setAchievements] = useState<AchievementWithWeek[]>([])
-  const [copied, setCopied] = useState(false)
-  const [isPending, startTransition] = useTransition()
-
-  // Filters
+  const [activeTab, setActiveTab] = useState(TABS[0]!.key)
   const [highlightsOnly, setHighlightsOnly] = useState(false)
-  const [companyValue, setCompanyValue] = useState('')
+  // Keys are `${tab}:${achievementId}`, so unticking in one tab leaves the others alone.
+  const [excluded, setExcluded] = useState<Set<string>>(new Set())
+  const [copiedKey, setCopiedKey] = useState('')
+  const [isPending, startTransition] = useTransition()
+  const latestRequest = useRef(0)
 
-  // Collapsible group state — set of collapsed group keys
-  const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
+  useEffect(() => {
+    const requestId = ++latestRequest.current
+    const { start, end } = monthRangeToDates(dateRange.from, dateRange.to)
+    startTransition(async () => {
+      const data = await getAchievementsForReview(start, end)
+      // Ignore a slower earlier response if the range changed again meanwhile.
+      if (requestId === latestRequest.current) setAchievements(data)
+    })
+  }, [dateRange.from, dateRange.to])
 
-  const toggleCollapse = (key: string) => {
-    setCollapsed(prev => {
-      const next = new Set(prev)
+  const toggleExcluded = (key: string) => {
+    setExcluded((previous) => {
+      const next = new Set(previous)
       if (next.has(key)) next.delete(key)
       else next.add(key)
       return next
     })
   }
 
-  const loadData = (from: string, to: string) => {
-    startTransition(async () => {
-      const data = await getAchievementsForReview(new Date(from), new Date(to))
-      setAchievements(data)
+  const copyText = (text: string) => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopiedKey(activeTab)
+      setTimeout(() => setCopiedKey(''), 2500)
     })
   }
 
-  useEffect(() => {
-    loadData(fromValue, toValue)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const filtered = achievements.filter((achievement) => !highlightsOnly || achievement.isHighlight)
+  const isIncluded = (tabKey: string) => (achievement: AchievementWithWeek) => !excluded.has(`${tabKey}:${achievement.id}`)
 
-  const handleApply = () => {
-    loadData(fromValue, toValue)
+  // Values tabs
+  const valueItems = (value: string) =>
+    sortEvidence(filtered.filter((achievement) => achievement.companyValues?.includes(value)))
+
+  // Impact tab: recognition on its own, everything else grouped by initiative
+  const isRecognition = (achievement: AchievementWithWeek) =>
+    RECOGNITION_CATEGORIES.includes(achievement.category as AchievementCategory)
+  const recognition = sortEvidence(filtered.filter(isRecognition))
+  const projectItems = sortEvidence(filtered.filter((achievement) => !isRecognition(achievement)))
+  const projectGroups: { id: string; title: string; items: AchievementWithWeek[] }[] = []
+  for (const achievement of projectItems) {
+    const id = achievement.initiative?.id ?? 'none'
+    const title = achievement.initiative?.title ?? 'No initiative'
+    let group = projectGroups.find((candidate) => candidate.id === id)
+    if (!group) {
+      group = { id, title, items: [] }
+      projectGroups.push(group)
+    }
+    group.items.push(achievement)
   }
+  // "No initiative" goes last
+  projectGroups.sort((first, second) => Number(first.id === 'none') - Number(second.id === 'none'))
 
-  const matchesFilters = (achievement: AchievementWithWeek) => {
-    if (highlightsOnly && !achievement.isHighlight) return false
-    if (companyValue && !achievement.companyValues?.includes(companyValue)) return false
-    return true
-  }
+  const countFor = (tabKey: string) => (tabKey === IMPACT_TAB ? filtered.length : valueItems(tabKey).length)
 
-  const filtered = achievements.filter(matchesFilters)
-  const withInitiative = filtered.filter((achievement) => achievement.initiative !== null)
-  const standalone = filtered.filter((achievement) => achievement.initiative === null)
+  // Copy text for the active tab, only ticked items
+  const impactText = () =>
+    toImpactText(
+      projectGroups
+        .map((group) => ({ title: group.title, items: group.items.filter(isIncluded(IMPACT_TAB)) }))
+        .filter((group) => group.items.length > 0),
+      recognition.filter(isIncluded(IMPACT_TAB)),
+    )
+  const copyPayload =
+    activeTab === IMPACT_TAB
+      ? { text: impactText(), count: [...projectItems, ...recognition].filter(isIncluded(IMPACT_TAB)).length }
+      : (() => {
+          const selected = valueItems(activeTab).filter(isIncluded(activeTab))
+          return { text: toEvidenceText(selected), count: selected.length }
+        })()
 
-  // Group by initiative
-  const initiativeMap = new Map<string, { id: string; title: string; items: AchievementWithWeek[] }>()
-  for (const achievement of withInitiative) {
-    const key = achievement.initiative!.id
-    if (!initiativeMap.has(key)) initiativeMap.set(key, { id: key, title: achievement.initiative!.title, items: [] })
-    initiativeMap.get(key)!.items.push(achievement)
-  }
-  const initiativeGroups = [...initiativeMap.values()]
+  const activeTabInfo = TABS.find((tab) => tab.key === activeTab) ?? TABS[0]!
 
-  // Group standalone by category
-  const categoryMap = new Map<string, AchievementWithWeek[]>()
-  for (const achievement of standalone) {
-    categoryMap.set(achievement.category, [...(categoryMap.get(achievement.category) ?? []), achievement])
-  }
-  const categoryGroups = CATEGORY_ORDER
-    .filter((cat) => categoryMap.has(cat))
-    .map((cat) => ({ category: cat, items: categoryMap.get(cat)! }))
-
-  // AI summaries
-  const reviewSummaries = achievements
-    .map((achievement) => achievement.week.aiReviewSummary)
-    .filter((summary): summary is string => summary !== null && summary.trim().length > 0)
-  const uniqueSummaries = [...new Set(reviewSummaries)]
+  // AI summaries (generated per week, shown as an optional starting point for Impact)
+  const uniqueSummaries = [
+    ...new Set(
+      achievements
+        .map((achievement) => achievement.week.aiReviewSummary)
+        .filter((summary): summary is string => summary !== null && summary.trim().length > 0),
+    ),
+  ]
   const combinedReview = uniqueSummaries.join('\n\n')
 
-  const handleCopy = () => {
-    if (!combinedReview) return
-    navigator.clipboard.writeText(combinedReview).then(() => {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2500)
-    })
+  const handleTabKeyDown = (event: React.KeyboardEvent) => {
+    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+    if (step === 0) return
+    event.preventDefault()
+    const index = TABS.findIndex((tab) => tab.key === activeTab)
+    const next = TABS[(index + step + TABS.length) % TABS.length]!
+    setActiveTab(next.key)
+    document.getElementById(`tab-${next.key}`)?.focus()
   }
 
-  const hasResults = initiativeGroups.length > 0 || categoryGroups.length > 0
+  const renderValuePane = (value: string) => {
+    const items = valueItems(value)
+    if (items.length === 0) {
+      return (
+        <p className={styles.emptyHint}>
+          No examples yet. Tag achievements with {activeTabInfo.label} to see them here.
+        </p>
+      )
+    }
+    return (
+      <SelectableList tabKey={value} items={items} showInitiative excluded={excluded} onToggle={toggleExcluded} />
+    )
+  }
+
+  const renderImpactPane = () => (
+    <div className={styles.impactPane}>
+      <div className={styles.promptCard}>
+        <div className={styles.promptTitle}>The impact question asks you to reflect on</div>
+        <ul className={styles.promptList}>
+          {REVIEW_IMPACT_PROMPTS.map((prompt) => <li key={prompt}>{prompt}</li>)}
+        </ul>
+      </div>
+
+      {combinedReview && (
+        <details className={styles.aiDraft}>
+          <summary className={styles.aiDraftSummary}>AI review summary (optional starting point)</summary>
+          <div className={styles.aiDraftBody}>
+            {uniqueSummaries.map((summary) => <p key={summary} className={styles.summaryParagraph}>{summary}</p>)}
+            <Button variant="secondary" size="sm" onClick={() => navigator.clipboard.writeText(combinedReview)}>
+              Copy summary
+            </Button>
+          </div>
+        </details>
+      )}
+
+      {projectGroups.map((group) => (
+        <section key={group.id} className={styles.impactGroup}>
+          <h3 className={styles.groupTitle}>
+            {group.title}
+            <span className={styles.count}>{group.items.length}</span>
+          </h3>
+          <SelectableList tabKey={IMPACT_TAB} items={group.items} showInitiative={false} excluded={excluded} onToggle={toggleExcluded} />
+        </section>
+      ))}
+
+      {recognition.length > 0 && (
+        <section className={styles.impactGroup}>
+          <h3 className={styles.groupTitle}>
+            Recognition and feedback
+            <span className={styles.count}>{recognition.length}</span>
+          </h3>
+          <SelectableList tabKey={IMPACT_TAB} items={recognition} showInitiative excluded={excluded} onToggle={toggleExcluded} />
+        </section>
+      )}
+
+      {filtered.length === 0 && <p className={styles.emptyHint}>No achievements match these filters.</p>}
+    </div>
+  )
 
   return (
     <div className={styles.page}>
       <div className={styles.pageHeader}>
         <h1 className={styles.pageTitle}>Review Mode</h1>
         <p className={styles.pageSubtitle}>
-          Filter achievements by date range and export summaries for your performance review.
+          One tab per Leapsome field. Untick anything you don&apos;t want, then copy and paste.
         </p>
       </div>
 
       <div className={styles.filterBar}>
-        <div className={styles.filterGroup}>
-          <label className={styles.filterLabel} htmlFor="from-date">From</label>
-          <input
-            id="from-date"
-            type="date"
-            className={styles.dateInput}
-            value={fromValue}
-            onChange={(event) => setFromValue(event.target.value)}
-          />
-        </div>
-        <div className={styles.filterGroup}>
-          <label className={styles.filterLabel} htmlFor="to-date">To</label>
-          <input
-            id="to-date"
-            type="date"
-            className={styles.dateInput}
-            value={toValue}
-            onChange={(event) => setToValue(event.target.value)}
-          />
-        </div>
-        <Button onClick={handleApply} disabled={isPending}>
-          {isPending ? 'Loading…' : 'Apply'}
-        </Button>
+        <DateRangeFilter from={dateRange.from} to={dateRange.to} onChange={setDateRange} />
+        <button
+          type="button"
+          className={`${styles.controlChip} ${highlightsOnly ? styles.controlChipActive : ''}`}
+          onClick={() => setHighlightsOnly(!highlightsOnly)}
+        >
+          ★ Highlights only
+        </button>
       </div>
 
-      <div className={styles.columns}>
-        <div className={styles.achievementsColumn}>
-          <div className={styles.columnHeader}>
-            <h2 className={styles.columnTitle}>
-              Achievements
-              {achievements.length > 0 && (
-                <span className={styles.columnCount}>{filtered.length}/{achievements.length}</span>
-              )}
-            </h2>
+      {isPending && <div className={styles.loading}>Loading…</div>}
 
-            <div className={styles.reviewControls}>
+      {!isPending && achievements.length === 0 && <EmptyState message="No achievements in this review cycle." />}
+
+      {!isPending && achievements.length > 0 && (
+        <div className={styles.review}>
+          <div className={styles.tabs} role="tablist" aria-label="Leapsome fields" onKeyDown={handleTabKeyDown}>
+            {TABS.map((tab) => (
               <button
+                key={tab.key}
+                id={`tab-${tab.key}`}
                 type="button"
-                className={`${styles.controlChip} ${highlightsOnly ? styles.controlChipActive : ''}`}
-                onClick={() => setHighlightsOnly(!highlightsOnly)}
+                role="tab"
+                aria-selected={activeTab === tab.key}
+                aria-controls={`panel-${tab.key}`}
+                tabIndex={activeTab === tab.key ? 0 : -1}
+                className={`${styles.tab} ${activeTab === tab.key ? styles.tabActive : ''}`}
+                onClick={() => setActiveTab(tab.key)}
               >
-                ★ Highlights only
+                {tab.label}
+                <span className={styles.count}>{countFor(tab.key)}</span>
               </button>
-              <div className={styles.valueChips}>
-                {COMPANY_VALUES.map((companyValueOption) => (
-                  <button
-                    key={companyValueOption.value}
-                    type="button"
-                    className={`${styles.controlChip} ${companyValue === companyValueOption.value ? styles.controlChipActive : ''}`}
-                    onClick={() => setCompanyValue(companyValueOption.value)}
-                  >
-                    {companyValueOption.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+            ))}
           </div>
 
-          {isPending && <div className={styles.loading}>Loading…</div>}
-
-          {!isPending && achievements.length === 0 && (
-            <EmptyState message="No achievements in this date range." />
-          )}
-
-          {!isPending && achievements.length > 0 && !hasResults && (
-            <EmptyState message="No achievements match these filters." />
-          )}
-
-          {!isPending && initiativeGroups.length > 0 && (
-            <div className={styles.section}>
-              <h3 className={styles.sectionLabel}>Initiatives</h3>
-              {initiativeGroups.map(({ id, title, items }) => (
-                <div key={id} className={styles.groupCard}>
-                  <div
-                    className={styles.groupHeader}
-                    onClick={() => toggleCollapse(`initiative-${id}`)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(event) => { if (event.key === 'Enter') toggleCollapse(`initiative-${id}`) }}
-                  >
-                    <div className={styles.groupTitle}>{title}</div>
-                    <span className={`${styles.chevron} ${collapsed.has(`initiative-${id}`) ? styles.chevronCollapsed : ''}`}>▾</span>
-                  </div>
-                  {!collapsed.has(`initiative-${id}`) && (
-                    <div className={styles.achievementList}>
-                      {items.map((achievement) => (
-                      <AchievementRow
-                        key={achievement.id}
-                        id={achievement.id}
-                        weekId={achievement.week.id}
-                        title={achievement.title}
-                        detail={achievement.detail}
-                        category={achievement.category}
-                        isHighlight={achievement.isHighlight}
-                        companyValues={achievement.companyValues}
-                        weekStart={achievement.week.weekStart}
-                        initiativeTitle={achievement.initiative?.title}
-                      />
-                    ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-
-          {!isPending && categoryGroups.length > 0 && (
-            <div className={styles.section}>
-              <h3 className={styles.sectionLabel}>Other achievements</h3>
-              {categoryGroups.map(({ category, items }) => (
-                <div key={category} className={styles.groupCard}>
-                  <div
-                    className={styles.groupHeader}
-                    onClick={() => toggleCollapse(`cat-${category}`)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(event) => { if (event.key === 'Enter') toggleCollapse(`cat-${category}`) }}
-                  >
-                    <div className={styles.groupTitle}>{CATEGORY_LABELS[category]}</div>
-                    <span className={`${styles.chevron} ${collapsed.has(`cat-${category}`) ? styles.chevronCollapsed : ''}`}>▾</span>
-                  </div>
-                  {!collapsed.has(`cat-${category}`) && (
-                    <div className={styles.achievementList}>
-                      {items.map((achievement) => (
-                      <AchievementRow
-                        key={achievement.id}
-                        id={achievement.id}
-                        weekId={achievement.week.id}
-                        title={achievement.title}
-                        detail={achievement.detail}
-                        category={achievement.category}
-                        isHighlight={achievement.isHighlight}
-                        companyValues={achievement.companyValues}
-                        weekStart={achievement.week.weekStart}
-                        initiativeTitle={achievement.initiative?.title}
-                      />
-                    ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className={styles.summaryColumn}>
-          <div className={styles.summaryHeader}>
-            <h2 className={styles.columnTitle}>AI Review Summary</h2>
-            {combinedReview && (
-              <Button variant="secondary" size="sm" onClick={handleCopy}>
-                {copied ? '✓ Copied' : 'Copy to clipboard'}
+          <div
+            id={`panel-${activeTab}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${activeTab}`}
+            className={styles.panel}
+          >
+            <div className={styles.panelHeader}>
+              <p className={styles.panelPrompt}>{activeTabInfo.prompt}</p>
+              <Button onClick={() => copyText(copyPayload.text)} disabled={copyPayload.count === 0}>
+                {copiedKey === activeTab ? '✓ Copied' : `Copy ${copyPayload.count} for Leapsome`}
               </Button>
-            )}
+            </div>
+
+            {activeTab === IMPACT_TAB ? renderImpactPane() : renderValuePane(activeTab)}
           </div>
-
-          {!combinedReview && (
-            <div className={styles.summaryEmpty}>
-              <p>No AI summaries generated yet.</p>
-              <p>Open individual week pages and use the &ldquo;Generate&rdquo; button to create summaries, then return here.</p>
-            </div>
-          )}
-
-          {combinedReview && (
-            <div className={styles.summaryContent}>
-              {uniqueSummaries.map((summary) => (
-                <p key={summary} className={styles.summaryParagraph}>{summary}</p>
-              ))}
-            </div>
-          )}
         </div>
-      </div>
+      )}
     </div>
   )
 }
-

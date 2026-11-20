@@ -46,8 +46,8 @@
 .achievementItem {
   display: flex;
   align-items: center;
-  background: #F0F9FF;
-  border-left: 4px solid #0EA5E9;
+  background: $color-achievement-bg;
+  border-left: 4px solid $color-achievement-border;
   border-radius: 0 8px 8px 0;
   border-bottom: none;
   margin-bottom: 4px;
@@ -63,7 +63,7 @@
   }
 
   &:hover {
-    background: #E0F2FE;
+    background: $color-achievement-hover;
   }
 }
 
@@ -135,7 +135,7 @@
 
 .highlightStar {
   font-size: $font-size-sm;
-  color: #D97706;
+  color: $color-status-opened;
   flex-shrink: 0;
 }
 

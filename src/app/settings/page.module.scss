@@ -170,3 +170,37 @@
   white-space: nowrap;
   opacity: 0.6;
 }
+
+.reviewExport {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding-bottom: $space-4;
+  border-bottom: 1px solid $color-border;
+  margin-bottom: $space-3;
+}
+
+.rangeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: $space-3;
+}
+
+.rangeField {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.preview {
+  width: 100%;
+  padding: $space-3;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  background: $color-surface;
+  color: $color-text-primary;
+  font-family: monospace;
+  font-size: $font-size-sm;
+  resize: vertical;
+}

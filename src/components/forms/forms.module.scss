@@ -58,7 +58,6 @@
 }
 
 .input,
-.select,
 .textarea {
   width: 100%;
   padding: $space-2 $space-3;
@@ -80,15 +79,6 @@
     border-color: $color-accent;
     box-shadow: 0 0 0 3px $color-accent-bg;
   }
-}
-
-.select {
-  cursor: pointer;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%239e9b96' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right $space-3 center;
-  padding-right: $space-8;
 }
 
 .textarea {
@@ -141,15 +131,15 @@
   transition: all 0.15s ease;
 
   &:hover {
-    border-color: #D97706;
-    color: #D97706;
+    border-color: $color-status-opened;
+    color: $color-status-opened;
   }
 }
 
 .highlightToggleActive {
-  background: #FEF3C7;
-  border-color: #D97706;
-  color: #D97706;
+  background: $color-status-opened-bg;
+  border-color: $color-status-opened;
+  color: $color-status-opened;
 }
 
 .prChips {

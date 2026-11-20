@@ -4,8 +4,10 @@ import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { FormShell } from '@/components/ui/FormShell'
 import { RichTextarea } from '@/components/ui/RichTextarea'
+import { isEndBeforeStart } from '@/lib/utils'
 import { createInitiative, updateInitiative } from '@/app/actions/initiatives'
 import type { Initiative, InitiativeStatus } from '@/types'
+import { Select } from '@/components/ui/Select'
 import styles from '../forms.module.scss'
 
 type InitiativeFormProps = {
@@ -43,9 +45,11 @@ export function InitiativeForm({ initial, onSuccess, onCancel, onDelete }: Initi
     if (newStatus === 'ACTIVE') setCompletedAt('')
   }
 
+  const hasInvalidDates = status === 'COMPLETED' && isEndBeforeStart(startedAt, completedAt)
+
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault()
-    if (!title.trim()) return
+    if (!title.trim() || hasInvalidDates) return
 
     setError('')
     startTransition(async () => {
@@ -78,10 +82,10 @@ export function InitiativeForm({ initial, onSuccess, onCancel, onDelete }: Initi
       onSubmit={handleSubmit}
       isPending={isPending}
       submitLabel={initial ? 'Save changes' : 'Add initiative'}
-      submitDisabled={!title.trim()}
+      submitDisabled={!title.trim() || hasInvalidDates}
       onCancel={onCancel}
       onDelete={initial && onDelete ? onDelete : undefined}
-      error={error}
+      error={hasInvalidDates ? 'The completed date cannot be before the start date.' : error}
     >
       <div className={styles.row}>
         <div className={styles.field}>
@@ -98,16 +102,12 @@ export function InitiativeForm({ initial, onSuccess, onCancel, onDelete }: Initi
         </div>
         <div className={styles.field} style={{ flex: '0 0 130px' }}>
           <label className={styles.label} htmlFor="init-status">Status</label>
-          <select
+          <Select
             id="init-status"
-            className={styles.select}
             value={status}
-            onChange={(event) => handleStatusChange(event.target.value as InitiativeStatus)}
-          >
-            {STATUSES.map((statusOption) => (
-              <option key={statusOption.value} value={statusOption.value}>{statusOption.label}</option>
-            ))}
-          </select>
+            options={STATUSES}
+            onChange={handleStatusChange}
+          />
         </div>
       </div>
 
@@ -119,6 +119,7 @@ export function InitiativeForm({ initial, onSuccess, onCancel, onDelete }: Initi
             type="date"
             className={styles.input}
             value={startedAt}
+            max={status === 'COMPLETED' && completedAt ? completedAt : undefined}
             onChange={(event) => setStartedAt(event.target.value)}
           />
         </div>
@@ -130,6 +131,7 @@ export function InitiativeForm({ initial, onSuccess, onCancel, onDelete }: Initi
               type="date"
               className={styles.input}
               value={completedAt}
+              min={startedAt || undefined}
               onChange={(event) => setCompletedAt(event.target.value)}
             />
           </div>

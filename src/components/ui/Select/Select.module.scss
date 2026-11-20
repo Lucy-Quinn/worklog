@@ -1,0 +1,128 @@
+@use '../../../styles/variables' as *;
+
+.root {
+  position: relative;
+}
+
+.field {
+  width: 100%;
+}
+
+.pill,
+.compact {
+  display: inline-block;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2;
+  width: 100%;
+  border: 1px solid $color-border;
+  background: $color-surface;
+  color: $color-text-primary;
+  font-family: $font-family;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color $transition-fast;
+
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    border-color: $color-accent;
+  }
+}
+
+.triggerOpen {
+  border-color: $color-accent;
+}
+
+.field .trigger {
+  padding: $space-2 $space-3;
+  border-radius: $radius;
+  font-size: $font-size-base;
+}
+
+.pill .trigger {
+  height: 30px;
+  padding: 0 $space-3;
+  border-radius: 20px;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.compact .trigger {
+  height: 30px;
+  padding: 0 $space-2;
+  border-color: $color-border-strong;
+  border-radius: $radius;
+  background: $color-bg;
+  font-size: $font-size-sm;
+}
+
+.value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.placeholder {
+  color: $color-text-muted;
+}
+
+.chevron {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  margin-bottom: 3px;
+  border-right: 1.5px solid $color-text-muted;
+  border-bottom: 1.5px solid $color-text-muted;
+  transform: rotate(45deg);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  min-width: 100%;
+  width: max-content;
+  max-width: 360px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: $space-1;
+  list-style: none;
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  box-shadow: var(--shadow-md);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+  padding: $space-2 $space-3;
+  border-radius: $radius;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  cursor: pointer;
+}
+
+.optionActive {
+  background: $color-bg-hover;
+}
+
+.optionSelected {
+  color: $color-accent;
+  font-weight: $font-weight-medium;
+
+  &::after {
+    content: '✓';
+    flex-shrink: 0;
+  }
+}

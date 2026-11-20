@@ -86,3 +86,39 @@ export function stripMarkdown(text: string): string {
     .replace(/^\d+\. /gm, '')         // numbered lists
     .trim()
 }
+
+// ─── Month range filtering ("YYYY-MM" strings, empty = unbounded) ────────────
+
+const toMonthString = (date: Date) =>
+  `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
+
+// True when `isoDate` falls inside the inclusive month range.
+export function isInMonthRange(isoDate: string, from: string, to: string): boolean {
+  const month = toMonthString(new Date(isoDate))
+  if (from && month < from) return false
+  if (to && month > to) return false
+  return true
+}
+
+// True when [startIso, endIso | open-ended] overlaps the inclusive month range.
+export function overlapsMonthRange(startIso: string, endIso: string | null, from: string, to: string): boolean {
+  if (to && toMonthString(new Date(startIso)) > to) return false
+  if (from && endIso && toMonthString(new Date(endIso)) < from) return false
+  return true
+}
+
+// Converts an inclusive "YYYY-MM" range to dates. Empty bounds are open-ended.
+export function monthRangeToDates(from: string, to: string): { start: Date; end: Date } {
+  const [fromYear = 0, fromMonth = 1] = from.split('-').map(Number)
+  const [toYear = 0, toMonth = 1] = to.split('-').map(Number)
+  return {
+    start: from ? new Date(Date.UTC(fromYear, fromMonth - 1, 1)) : new Date(0),
+    end: to ? new Date(Date.UTC(toYear, toMonth, 1) - 1) : new Date(Date.UTC(9999, 11, 31)),
+  }
+}
+
+// True when both dates are set and `end` is earlier than `start`.
+export function isEndBeforeStart(start: Date | string | null | undefined, end: Date | string | null | undefined): boolean {
+  if (!start || !end) return false
+  return new Date(end).getTime() < new Date(start).getTime()
+}
