@@ -9,7 +9,8 @@
 }
 
 .pill,
-.compact {
+.compact,
+.badge {
   display: inline-block;
 }
 
@@ -59,6 +60,35 @@
   border-radius: $radius;
   background: $color-bg;
   font-size: $font-size-sm;
+}
+
+.badge .trigger {
+  width: auto;
+  gap: $space-1;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  line-height: inherit;
+}
+
+.badge .menu {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: $font-weight-normal;
+  white-space: nowrap;
+}
+
+.badge .chevron {
+  width: 5px;
+  height: 5px;
+  margin-bottom: 2px;
+  border-color: currentColor;
 }
 
 .value {

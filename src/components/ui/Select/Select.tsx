@@ -16,7 +16,8 @@ type SelectProps<Value extends string> = {
   id?: string
   placeholder?: string
   ariaLabel?: string
-  variant?: 'field' | 'pill' | 'compact'
+  variant?: 'field' | 'pill' | 'compact' | 'badge'
+  className?: string
 }
 
 export function Select<Value extends string>({
@@ -27,6 +28,7 @@ export function Select<Value extends string>({
   placeholder = 'Select…',
   ariaLabel,
   variant = 'field',
+  className = '',
 }: SelectProps<Value>) {
   const listId = useId()
   const rootRef = useRef<HTMLDivElement>(null)
@@ -95,7 +97,7 @@ export function Select<Value extends string>({
   }
 
   return (
-    <div ref={rootRef} className={`${styles.root} ${styles[variant]}`}>
+    <div ref={rootRef} className={`${styles.root} ${styles[variant]} ${className}`}>
       <button
         type="button"
         id={id}

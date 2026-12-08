@@ -1,13 +1,13 @@
 'use client'
 
-import { useTransition } from 'react'
+import { useOptimistic, useTransition } from 'react'
 import { SectionShell } from '@/components/ui/SectionShell'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Badge } from '@/components/ui/Badge'
 import { MarkdownContent } from '@/components/ui/MarkdownContent'
 import { PRForm } from '@/components/forms/PRForm'
 import { useSectionState } from '@/hooks/useSectionState'
-import { deletePullRequest } from '@/app/actions/pullRequests'
+import { deletePullRequest, updatePullRequest } from '@/app/actions/pullRequests'
 import type { PullRequest, PRStatus, Ticket } from '@/types'
 import styles from '../sections.module.scss'
 
@@ -57,6 +57,7 @@ export function PRSection({ weekId, items, tickets }: PRSectionProps) {
             key={pr.id}
             pr={pr}
             tickets={tickets}
+            weekId={weekId}
             onEdit={() => openEdit(pr.id)}
             isPending={isDeleting}
           />
@@ -73,12 +74,23 @@ export function PRSection({ weekId, items, tickets }: PRSectionProps) {
 type PRItemProps = {
   pr: PullRequest
   tickets: Ticket[]
+  weekId: string
   onEdit: () => void
   isPending: boolean
 }
 
-const PRItem = ({ pr, tickets, onEdit, isPending }: PRItemProps) => {
+const PRItem = ({ pr, tickets, weekId, onEdit, isPending }: PRItemProps) => {
+  const [isUpdatingStatus, startStatusUpdate] = useTransition()
+  const [optimisticStatus, setOptimisticStatus] = useOptimistic(pr.status as PRStatus)
   const linkedTicket = pr.ticketId ? tickets.find((ticket) => ticket.id === pr.ticketId) : undefined
+
+  const handleStatusChange = (status: PRStatus) => {
+    if (status === pr.status) return
+    startStatusUpdate(async () => {
+      setOptimisticStatus(status)
+      await updatePullRequest(pr.id, weekId, { status })
+    })
+  }
 
   return (
     <div
@@ -103,7 +115,13 @@ const PRItem = ({ pr, tickets, onEdit, isPending }: PRItemProps) => {
           ) : (
             <span className={styles.itemTitle}>{pr.title}</span>
           )}
-          <Badge type="pr-status" value={pr.status as PRStatus} />
+          {/* Keeps the row's click-to-edit from firing while changing status. */}
+          <span
+            onClick={(event) => event.stopPropagation()}
+            onKeyDown={(event) => event.stopPropagation()}
+          >
+            <Badge type="pr-status" value={optimisticStatus} onChange={handleStatusChange} />
+          </span>
           {linkedTicket && (
             <a
               href={linkedTicket.url}
