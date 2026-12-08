@@ -1,3 +1,4 @@
+import { Select } from '@/components/ui/Select'
 import { CATEGORY_LABELS } from '@/lib/constants'
 import type { PRStatus, AchievementCategory } from '@/types'
 import styles from './Badge.module.scss'
@@ -5,6 +6,7 @@ import styles from './Badge.module.scss'
 type PRStatusBadgeProps = {
   type: 'pr-status'
   value: PRStatus
+  onChange?: (status: PRStatus) => void
 }
 
 type CategoryBadgeProps = {
@@ -26,10 +28,26 @@ const PR_STATUS_LABELS: Record<PRStatus, string> = {
   REVIEWED: 'In review',
 }
 
+const PR_STATUS_OPTIONS = (Object.keys(PR_STATUS_LABELS) as PRStatus[]).map((status) => ({
+  value: status,
+  label: PR_STATUS_LABELS[status],
+}))
 
 export function Badge(props: BadgeProps) {
   if (props.type === 'pr-status') {
     const className = `${styles.badge} ${styles[`prStatus${props.value}`]}`
+    if (props.onChange) {
+      return (
+        <Select
+          variant="badge"
+          className={className}
+          value={props.value}
+          options={PR_STATUS_OPTIONS}
+          onChange={props.onChange}
+          ariaLabel="Change status"
+        />
+      )
+    }
     return <span className={className}>{PR_STATUS_LABELS[props.value]}</span>
   }
 
